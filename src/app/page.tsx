@@ -205,7 +205,9 @@ export default function HomePage() {
     let drapeau = false
     try { drapeau = sessionStorage.getItem('pdv-vers-evenement') === '1'; sessionStorage.removeItem('pdv-vers-evenement') } catch {}
     arriveeParClic.current = drapeau
-    arriveeSurEvenement.current = drapeau || new URLSearchParams(window.location.search).has('evt')
+    const sp0 = new URLSearchParams(window.location.search)
+    // ?noel=1 : venu de la page de Noël, vers la carte de Noël — même accueil.
+    arriveeSurEvenement.current = drapeau || sp0.has('evt') || sp0.get('noel') === '1'
   }
 
   // Welcome modal une seule fois pour toujours (par device).
@@ -344,10 +346,26 @@ export default function HomePage() {
     return () => { vivant = false }
   }, [modeTransport, ligneTransport, slugTerritoire])
 
+  /* LE MODE « NOËL » — la carte des événements, réduite aux rendez-vous de
+     Noël (même sélection que la page /agenda/<territoire>/noel, via
+     /api/noel). Tout le reste est celui de l'agenda : liste, filtres date et
+     catégorie, fiches. La page de Noël y mène (?noel=1) ; hors saison la
+     liste est vide et le mode quitte la molette. */
+  const [modeNoel, setModeNoel] = useState(false)
+  const { data: noelData } = useSWR<{ ids: string[] }>(
+    territoirePret ? `/api/noel${slugTerritoire ? `?territoire=${encodeURIComponent(slugTerritoire)}` : ''}` : null,
+  )
+  const idsNoel = useMemo(() => new Set(noelData?.ids ?? []), [noelData])
+  const noelDisponible = idsNoel.size > 0
+
   /* LE MODE « BONS PLANS » — même principe que le transport : hors `appMode`,
      il prend la carte (un point par commerce) et la feuille (la liste). Les
      bons plans ne se chargent qu'à la première entrée dans le mode. */
   const [modeBonsPlans, setModeBonsPlans] = useState(false)
+  // Toute autre face de la carte quitte la carte de Noël.
+  useEffect(() => {
+    if (appMode !== 'agenda' || modeTransport || modeBonsPlans) setModeNoel(false)
+  }, [appMode, modeTransport, modeBonsPlans])
   const { data: bonsPlansData, isLoading: bonsPlansLoading } = useSWR<{ promotions: PromoCarte[] }>(
     modeBonsPlans ? `/api/promotions${slugTerritoire ? `?territoire=${encodeURIComponent(slugTerritoire)}` : ''}` : null,
   )
@@ -1028,8 +1046,9 @@ export default function HomePage() {
       const vue = (e as CustomEvent<string>).detail
       // Le transport se superpose à la carte : toute autre vue doit donc le
       // couper, sinon on y reste coincé en croyant avoir changé d'écran.
-      if (vue === 'transport') { setModeTransport(true); setNavTab('carte'); return }
+      if (vue === 'transport') { setModeTransport(true); setModeNoel(false); setNavTab('carte'); return }
       setModeTransport(false)
+      setModeNoel(false)
       if (vue === 'village') { setNavTab('village'); return }
       if (vue === 'annuaire') { setAppMode('annuaire'); setNavTab('carte'); return }
       if (vue === 'producteurs') { setAppMode('annuaire'); setAnnuaireTab(0); setNavTab('carte'); return }
@@ -1230,6 +1249,8 @@ export default function HomePage() {
       // effacé de l'adresse par la synchronisation ci-dessous.
       const evt = sp.get('evt')
       if (evt) { setSelectedId(evt); setSheetMode('half') }
+      // La carte de Noël (liens de la page /agenda/<territoire>/noel).
+      if (sp.get('noel') === '1') setModeNoel(true)
     } else if (mode === 'annuaire') {
       setAppMode('annuaire')
       if (sp.get('tab') !== 'village') setNavTab('carte')
@@ -1281,6 +1302,7 @@ export default function HomePage() {
       if (filtres.categories.length > 0) sp.set('cat', filtres.categories.join(','))
       if (filtres.quand !== 'toujours')  sp.set('quand', filtres.quand)
       if (filtres.date)                  sp.set('date', filtres.date)
+      if (modeNoel)                      sp.set('noel', '1')
     } else if (mode === 'annuaire') {
       // Commerces = défaut → on omet ?ann pour garder l'URL propre.
       // Producteurs = non-défaut → on l'annote explicitement.
@@ -1293,7 +1315,7 @@ export default function HomePage() {
     // Préserve les autres query params éventuels (?tab=, etc. utilisés par d'autres flows)
     const current = new URLSearchParams(window.location.search)
     current.forEach((v, k) => {
-      if (k !== 'mode' && k !== 'cat' && k !== 'quand' && k !== 'ann' && k !== 'prodcat' && k !== 'q' && k !== 'tab' && k !== 'evt') {
+      if (k !== 'mode' && k !== 'cat' && k !== 'quand' && k !== 'ann' && k !== 'prodcat' && k !== 'q' && k !== 'tab' && k !== 'evt' && k !== 'noel') {
         sp.set(k, v)
       }
     })
@@ -1303,7 +1325,7 @@ export default function HomePage() {
     if (window.location.pathname + window.location.search !== newUrl) {
       window.history.replaceState(window.history.state, '', newUrl)
     }
-  }, [appMode, filtres, annuaireTab, selectedCats, producerSearch, etabSearch, navTab])
+  }, [appMode, filtres, annuaireTab, selectedCats, producerSearch, etabSearch, navTab, modeNoel])
 
   /* Ménage des événements passés (/api/admin/cleanup) — aucun cron ne le fait,
      il passe quand un admin ouvre l'app. Il partait pour TOUT le monde et la
@@ -1571,9 +1593,12 @@ export default function HomePage() {
   }), [dansLesZones])
 
   // Filtre zone appliqué sur la liste complète — recalculé à chaque changement de zone
+  // En mode Noël, seuls les rendez-vous de Noël restent — liste, points et compteurs.
+  const garderNoel = useCallback((liste: EvenementCard[]) =>
+    modeNoel ? liste.filter(e => idsNoel.has(e.id)) : liste, [modeNoel, idsNoel])
   const evenementsZone = useMemo(
-    () => garderDansLaZone(allEvenements),
-    [allEvenements, garderDansLaZone],
+    () => garderNoel(garderDansLaZone(allEvenements)),
+    [allEvenements, garderDansLaZone, garderNoel],
   )
 
   /** Toutes catégories confondues : sert UNIQUEMENT aux compteurs. */
@@ -1590,8 +1615,8 @@ export default function HomePage() {
      */
     const servi = (agendaToutesCatsData?.territoire as { slug?: string } | null)?.slug ?? null
     if (slugTerritoire && servi && servi !== slugTerritoire) return []
-    return garderDansLaZone((agendaToutesCatsData?.evenements as EvenementCard[]) ?? [])
-  }, [agendaToutesCatsData, garderDansLaZone, slugTerritoire])
+    return garderNoel(garderDansLaZone((agendaToutesCatsData?.evenements as EvenementCard[]) ?? []))
+  }, [agendaToutesCatsData, garderDansLaZone, garderNoel, slugTerritoire])
 
   // Filtre texte appliqué après tous les autres filtres
   const evenements = useMemo(() => {
@@ -1626,11 +1651,13 @@ export default function HomePage() {
 
   // Handlers tuiles du hub
   const enterAgenda = () => {
+    setModeNoel(false)
     setAppMode('agenda')
     setNavTab('carte')
     setSheetMode('half')
   }
   const enterAgendaToday = () => {
+    setModeNoel(false)
     setAppMode('agenda')
     // `date: null` indispensable : une date précise restée active primerait
     // sur `quand` et la tuile "Aujourd'hui" n'afficherait pas aujourd'hui.
@@ -1988,9 +2015,24 @@ export default function HomePage() {
         const setMapMode = (m: 'evt' | 'etab' | 'prod') => {
           setModeTransport(false)
           setModeBonsPlans(false)
+          setModeNoel(false)
           if (m === 'evt') { setAppMode('agenda') }
           else { setAppMode('annuaire'); setAnnuaireTab(m === 'etab' ? 1 : 0) }
         }
+        // La carte de Noël : l'agenda, filtres remis sur « Tout ».
+        const entrerNoel = () => {
+          setModeTransport(false)
+          setModeBonsPlans(false)
+          setAppMode('agenda')
+          setFiltres({ categories: [], quand: 'toujours', date: null })
+          setModeNoel(true)
+        }
+        const IconeSapin = () => (
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 2 6.5 9h3L5 15h4.5L4 21h16l-5.5-6H19l-4.5-6h3z" /><path d="M12 21v1.5" />
+          </svg>
+        )
         const MODES = [
           { id: 'evt' as const, label: 'Événements' },
           { id: 'etab' as const, label: 'Commerces' },
@@ -2078,13 +2120,16 @@ export default function HomePage() {
                     { id: 'prod' as const, label: 'Producteurs' },
                     { id: 'etab' as const, label: 'Commerces' },
                     { id: 'evt' as const, label: 'Événements' },
+                    // La carte de Noël, en saison seulement (cf. modeNoel).
+                    ...(noelDisponible || modeNoel ? [{ id: 'noel' as const, label: 'Noël', icone: <IconeSapin /> }] : []),
                     { id: 'bonsplans' as const, label: 'Bons plans' },
                     { id: 'transport' as const, label: 'Transport', icone: <IconeBus /> },
                   ]}
-                  actif={modeTransport ? 'transport' : modeBonsPlans ? 'bonsplans' : mapMode}
+                  actif={modeTransport ? 'transport' : modeBonsPlans ? 'bonsplans' : modeNoel ? 'noel' : mapMode}
                   onChoisir={id => {
-                    if (id === 'transport') { setModeBonsPlans(false); setModeTransport(true) }
-                    else if (id === 'bonsplans') { setModeTransport(false); setSelectedEtabId(null); setModeBonsPlans(true) }
+                    if (id === 'noel') entrerNoel()
+                    else if (id === 'transport') { setModeBonsPlans(false); setModeNoel(false); setModeTransport(true) }
+                    else if (id === 'bonsplans') { setModeTransport(false); setModeNoel(false); setSelectedEtabId(null); setModeBonsPlans(true) }
                     // La sélection d'un commerce ne passe pas d'un mode à l'autre.
                     else { if (modeBonsPlans) setSelectedEtabId(null); setMapMode(id) }
                   }}
@@ -2135,12 +2180,17 @@ export default function HomePage() {
                     <button
                       key={m.id}
                       onClick={() => setMapMode(m.id)}
-                      className={!modeTransport && mapMode === m.id ? 'pcv-mapCtlOn' : undefined}
+                      className={!modeTransport && !modeNoel && mapMode === m.id ? 'pcv-mapCtlOn' : undefined}
                     >
                       {m.label}
                     </button>
                   ))}
-                  <button onClick={() => { setModeBonsPlans(false); setModeTransport(true) }} aria-label="Transport"
+                  {(noelDisponible || modeNoel) && (
+                    <button onClick={entrerNoel} aria-label="Noël" className={modeNoel ? 'pcv-mapCtlOn' : undefined}>
+                      <IconeSapin />Noël
+                    </button>
+                  )}
+                  <button onClick={() => { setModeBonsPlans(false); setModeNoel(false); setModeTransport(true) }} aria-label="Transport"
                           className={modeTransport ? 'pcv-mapCtlOn' : undefined}>
                     <IconeBus />Transport
                   </button>

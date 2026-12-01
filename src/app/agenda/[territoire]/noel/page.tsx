@@ -1,9 +1,15 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import PageAgendaPublic from '@/components/PageAgendaPublic'
-import { aLaCommune, evenementsDeNoel, navNoel, suiteDuResume, typeParSlug, dansLeTerritoire, territoirePublic, PAR_PAGE } from '@/lib/agendaPublic'
+import NoelVitrine, { type CarteNoel, type RangeeNoel } from '@/components/NoelVitrine'
+import { aLaCommune, categoriesDe, evenementsDeNoel, navNoel, suiteDuResume, typeParSlug, dansLeTerritoire, territoirePublic, PAR_PAGE } from '@/lib/agendaPublic'
 import { territoireParSlug } from '@/lib/territoires'
-import { SITE } from '@/lib/seo'
+import { CATEGORIES } from '@/lib/categories'
+import { dateParis } from '@/lib/cinema'
+import { lienEvenement } from '@/lib/lienEvenement'
+import { imageEvenement } from '@/lib/imageEvenement'
+import { communeDe, SITE } from '@/lib/seo'
+import type { Categorie, Evenement } from '@/lib/types'
 
 /** Toujours lue fraîche : à jour à chaque ouverture (choix du 27/11). */
 export const revalidate = 0
@@ -18,6 +24,11 @@ type Props = {
  * Cévennes ? » : tous les rendez-vous de Noël du périmètre (marchés,
  * concerts, crèches, Père Noël…), filtrables par type en haut. Page faite
  * pour être partagée. Territoire fermé (Pau) ou type inconnu → 404.
+ *
+ * Sans filtre, la page s'ouvre sur la vitrine (maquette « B — Les
+ * immanquables ») : la sélection en grand, une rangée par catégorie, puis
+ * « Tout le programme ». « Les N → » et le 📍 des cartouches mènent à la
+ * CARTE DE NOËL (le mode Noël de la carte, ?noel=1) : pas de pages en plus.
  */
 async function lire(params: Props['params'], searchParams: Props['searchParams']) {
   const { territoire } = await params
@@ -46,10 +57,90 @@ const titreDe = (t: { slug: string; nom: string }, type: { nom: string } | null,
   return type ? `Noël ${ou} : ${type.nom.toLowerCase()}` : `Que faire à Noël ${ou} ?`
 }
 
+/* ── La vitrine ────────────────────────────────────────────────────────── */
+
+const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']
+const JOURS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.']
+const jour = (iso: string) => { const [a, m, j] = iso.split('-').map(Number); return new Date(Date.UTC(a, m - 1, j)) }
+
+/** « sam. 5 », « 5–6 déc. », « 28 déc.–3 janv. », « jusqu’au 3 janv. » ; `mois` : « sam. 5 déc. ». */
+function dateCourte(e: Evenement, auj: string, mois = false): string {
+  if (!e.date_debut) return ''
+  const d = jour(e.date_debut)
+  if (!e.date_fin || e.date_fin <= e.date_debut) {
+    return `${JOURS[d.getUTCDay()]} ${d.getUTCDate()}${mois ? ` ${MOIS[d.getUTCMonth()]}` : ''}`
+  }
+  const f = jour(e.date_fin)
+  if (e.date_debut < auj) return `jusqu’au ${f.getUTCDate()} ${MOIS[f.getUTCMonth()]}`
+  return d.getUTCMonth() === f.getUTCMonth()
+    ? `${d.getUTCDate()}–${f.getUTCDate()} ${MOIS[f.getUTCMonth()]}`
+    : `${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}–${f.getUTCDate()} ${MOIS[f.getUTCMonth()]}`
+}
+
+function carte(e: Evenement, auj: string, mois = false): CarteNoel {
+  const c = CATEGORIES[categoriesDe(e)[0]] ?? CATEGORIES.autre
+  return {
+    id: e.id,
+    titre: e.titre,
+    href: lienEvenement(e),
+    // L'affiche, sinon l'illustration de la catégorie (rangées seulement :
+    // les immanquables n'en prennent que des vraies).
+    image: imageEvenement(e) as string,
+    position: e.image_url ? (e.image_position ?? '50% 50%') : '50% 50%',
+    commune: communeDe(e.lieux as { commune?: string | null; adresse?: string | null } | null),
+    date: dateCourte(e, auj, mois),
+    cat: { label: c.label, color: c.color },
+  }
+}
+
+/** Les rangées : une par catégorie de la carte, pour que « Les N » soit ce que la carte montre. */
+const RANGEES: Omit<RangeeNoel, 'n' | 'hrefCarte' | 'cartes'>[] = [
+  { cle: 'marche', titre: 'Marchés de Noël', sousTitre: 'Artisans, producteurs, vin chaud', fond: '#FEF3E2' },
+  { cle: 'fete', titre: 'Illuminations & fêtes', sousTitre: 'Lancements, parades, santons', fond: '#FCE4EC' },
+  { cle: 'atelier', titre: 'Ateliers de Noël', sousTitre: 'Créations, contes, pour petits et grands', fond: '#E3F0FB' },
+  { cle: 'concert', titre: 'Concerts de Noël', sousTitre: 'Chorales, philharmonies, veillées', fond: '#FDECEA' },
+]
+
+/**
+ * LES IMMANQUABLES : seulement des événements avec leur vraie affiche (pas
+ * l'illustration de catégorie). D'abord ce que La Place met en avant
+ * (promotion, sélection radio), puis marchés et fêtes — les grands rendez-vous
+ * de la saison —, à égalité dans l'ordre de l'agenda (le plus proche d'abord).
+ */
+function immanquablesDe(evts: Evenement[]): Evenement[] {
+  const score = (e: Evenement) =>
+    (e.promotion === 'max' ? 4 : e.promotion === 'pro' ? 3 : 0)
+    + (e.radio_selection ? 1 : 0)
+    + (categoriesDe(e).some(c => c === 'marche' || c === 'fete') ? 1 : 0)
+  return evts.filter(e => !!e.image_url)
+    .map((e, i) => ({ e, i, s: score(e) }))
+    .sort((a, b) => b.s - a.s || a.i - b.i)
+    .slice(0, 6)
+    .map(x => x.e)
+}
+
+function vitrineDe(evts: Evenement[]) {
+  const auj = dateParis()
+  const immanquables = immanquablesDe(evts)
+  const rangees: RangeeNoel[] = RANGEES.map(r => {
+    const dedans = evts.filter(e => categoriesDe(e).includes(r.cle as Categorie))
+    return {
+      ...r,
+      n: dedans.length,
+      hrefCarte: `/?mode=agenda&noel=1&cat=${r.cle}`,
+      cartes: dedans.filter(e => !!imageEvenement(e)).slice(0, 8).map(e => carte(e, auj)),
+    }
+  }).filter(r => r.n >= 3)
+  return { immanquables: immanquables.map(e => carte(e, auj, true)), rangees }
+}
+
+/* ── La page ───────────────────────────────────────────────────────────── */
+
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const p = await lire(params, searchParams)
   if (!p) return { title: 'La Place', robots: { index: false } }
   const n = p.evenements.length
+  const image = immanquablesDe(p.evenements)[0]?.image_url
   return {
     title: `${titreDe(p.t, p.type, p.nav.communeNom)} Marchés de Noël, animations — La Place`,
     description: n
@@ -57,7 +148,10 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       : `Les marchés de Noël et animations de Noël ${dansLeTerritoire(p.t)}, sur La Place.`,
     // Une seule adresse pour Google : la page entière. Les filtres sont pour le visiteur.
     alternates: { canonical: `${SITE}/agenda/${p.t.slug}/noel` },
-    openGraph: { title: titreDe(p.t, p.type, p.nav.communeNom), url: `${SITE}/agenda/${p.t.slug}/noel`, siteName: 'La Place', type: 'website' },
+    openGraph: {
+      title: titreDe(p.t, p.type, p.nav.communeNom), url: `${SITE}/agenda/${p.t.slug}/noel`, siteName: 'La Place', type: 'website',
+      ...(image && /^https:\/\//.test(image) ? { images: [{ url: image }] } : {}),
+    },
   }
 }
 
@@ -66,10 +160,24 @@ export default async function Noel({ params, searchParams }: Props) {
   if (!p) notFound()
   const n = p.evenements.length
   const { communes, communeNom, toutesCommunes, ...nav } = p.nav
+  // La vitrine n'a de sens que sur la page entière : un filtre (type,
+  // commune) remonte la liste en haut, comme avant.
+  const filtre = !!p.type || !!p.communeSlug
+  const v = !filtre && n > 0 ? vitrineDe(p.evenements) : null
+  const ou = dansLeTerritoire(p.t)
+  // « dans les Cévennes » → « dans les <em>Cévennes</em> » : le nom en couleur.
+  const [avant, nom] = ou.endsWith(p.t.nom) ? [ou.slice(0, -p.t.nom.length), p.t.nom] : [ou + ' ', '']
   return (
     <PageAgendaPublic
       titre={titreDe(p.t, p.type, p.nav.communeNom)}
+      titreH1={filtre ? undefined : (
+        <>Que faire à Noël<br />{avant}{nom && <em style={{ fontStyle: 'normal', color: '#C84B2F' }}>{nom}</em>} ?</>
+      )}
+      arianeIci="Noël"
       resume={{ n, suite: p.type ? 'à venir' : suiteDuResume(n, nav.onglets) }}
+      vitrine={v && (v.immanquables.length >= 3 || v.rangees.length > 0) ? <NoelVitrine immanquables={v.immanquables} rangees={v.rangees} /> : undefined}
+      programme={v ? { titre: 'Tout le programme', sousTitre: `${n} événement${n > 1 ? 's' : ''}, du plus proche au plus lointain` } : undefined}
+      paramsCarte="noel=1"
       evenements={p.evenements.slice(0, PAR_PAGE)}
       total={n}
       source={{ niveau: 'noel', slug: p.t.slug, ...(p.type ? { type: p.type.slug } : {}), ...(p.communeSlug ? { commune: p.communeSlug } : {}) }}

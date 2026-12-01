@@ -325,7 +325,8 @@ export async function evenementsDuTerritoire(territoireSlug: string, cat?: Categ
 /* ── Les liens entre pages ─────────────────────────────────────────────── */
 
 export interface Lien { href: string; label: string; n?: number }
-export interface GroupeLiens { titre: string; liens: Lien[] }
+/** `tuiles` : combien des premiers liens s'affichent en tuiles (Noël par commune). */
+export interface GroupeLiens { titre: string; liens: Lien[]; tuiles?: number }
 
 const groupes = (gs: GroupeLiens[]) => gs.filter(g => g.liens.length > 0)
 /** Le territoire d'une page ou d'un lien — PUBLIC seulement : on ne pointe jamais vers Pau. */
@@ -583,7 +584,7 @@ export async function navNoel(t: Territoire, type: TypeSortie | null, communeSlu
     communeNom,
     toutesCommunes: { href: lien(type?.slug ?? null, null), n: dansLeType.length },
     liens: groupes([
-      { titre: 'Noël par commune', liens: communes.filter(c => c.slug !== communeSlug && c.n >= SEUIL_COMMUNE)
+      { titre: 'Noël par commune', tuiles: 6, liens: communes.filter(c => c.slug !== communeSlug && c.n >= SEUIL_COMMUNE)
         .map(c => ({ href: c.href, label: c.nom, n: c.n })) },
       { titre: 'Et aussi', liens: [{ href: `/agenda/${t.slug}`, label: titreTerritoire(t) }] },
     ]),

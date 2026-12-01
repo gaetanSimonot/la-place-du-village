@@ -197,10 +197,12 @@ export default function EventListCard({ evt, isSelected = false, onSelect, onVie
  * Comme l'agenda : la page envoie les premières, la suite arrive par paquets
  * quand on approche du bas (api/pages-entree). Sans `source`, tout est déjà là.
  */
-export function ListeCartouches({ evenements, total, source }: {
+export function ListeCartouches({ evenements, total, source, paramsCarte }: {
   evenements: EvenementCard[]
   total?: number
   source?: SourcePage
+  /** Ajouté à l'adresse de la carte au 📍 (« noel=1 » : la carte de Noël). */
+  paramsCarte?: string
 }) {
   const router = useRouter()
   const { isFav, toggle } = useFavorites()
@@ -249,7 +251,7 @@ export function ListeCartouches({ evenements, total, source }: {
           onViewOnMap={() => {
             // Lu par l'écran carte au premier rendu : pas d'écrans de premier passage.
             try { sessionStorage.setItem('pdv-vers-evenement', '1') } catch {}
-            router.push(`/?mode=agenda&evt=${encodeURIComponent(e.id)}`)
+            router.push(`/?mode=agenda${paramsCarte ? `&${paramsCarte}` : ''}&evt=${encodeURIComponent(e.id)}`)
           }}
         />
       ))}

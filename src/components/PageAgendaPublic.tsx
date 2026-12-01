@@ -25,8 +25,19 @@ import type { GroupeLiens, Lien, Onglet, SourcePage } from '@/lib/agendaPublic'
  * favori, partage), barre du bas. Rendu
  * serveur : tout est dans le HTML que lit Google.
  */
-export default function PageAgendaPublic({ titre, resume, evenements, total, source, vide, ariane = [], onglets = [], titreListe, liens = [], filtreCommune }: {
+export default function PageAgendaPublic({ titre, resume, evenements, total, source, vide, ariane = [], onglets = [], titreListe, liens = [], filtreCommune,
+  titreH1, arianeIci, vitrine, programme, paramsCarte }: {
   titre: string
+  /** Le H1 mis en forme (Noël : « dans les <em>Cévennes</em> ») ; `titre` sinon. */
+  titreH1?: React.ReactNode
+  /** Le dernier maillon du chemin, sans lien (« Cévennes › Noël »). */
+  arianeIci?: string
+  /** Un bloc entre l'en-tête et la liste (la vitrine de Noël). */
+  vitrine?: React.ReactNode
+  /** Les types, les communes et la liste dans un bloc blanc titré (« Tout le programme »). */
+  programme?: { titre: string; sousTitre: string }
+  /** Passé aux cartouches : où mène leur 📍 (« noel=1 » : la carte de Noël). */
+  paramsCarte?: string
   /** La ligne sous le titre : « 33 événements » en gras, puis la suite. */
   resume: { n: number; suite?: string }
   /** Les premières cartouches (PAR_PAGE) ; la suite vient en descendant. */
@@ -70,7 +81,7 @@ export default function PageAgendaPublic({ titre, resume, evenements, total, sou
       </header>
 
       <div className="px-4 pt-4">
-        {ariane.length > 0 && (
+        {(ariane.length > 0 || arianeIci) && (
           <nav aria-label="Vous êtes ici" className="mb-1.5 text-[12px] font-semibold" style={{ color: '#6B5E4E' }}>
             {ariane.map((a, i) => (
               <span key={a.href}>
@@ -78,36 +89,60 @@ export default function PageAgendaPublic({ titre, resume, evenements, total, sou
                 <Link href={a.href} style={{ color: '#2D5A3D', textDecoration: 'none' }}>{a.label}</Link>
               </span>
             ))}
+            {arianeIci && <span aria-current="page">{ariane.length > 0 && <span aria-hidden> › </span>}{arianeIci}</span>}
           </nav>
         )}
-        <h1 className="m-0 font-title text-[24px] leading-[1.15]" style={{ color: '#1A1209', letterSpacing: '-0.01em' }}>{titre}</h1>
+        <h1 className={`m-0 font-title leading-[1.15] ${titreH1 ? 'text-[26px] font-medium' : 'text-[24px]'}`} style={{ color: '#1A1209', letterSpacing: '-0.01em' }}>{titreH1 ?? titre}</h1>
         <p className="m-0 mt-1 text-[13px]" style={{ color: '#6B5E4E' }}>
           <b style={{ color: '#1A1209' }}>{resume.n} événement{resume.n > 1 ? 's' : ''}</b>
           {resume.suite ? ` · ${resume.suite}` : ''}
         </p>
       </div>
 
-      {/* Les types, en haut, comme les filtres de l'agenda — mais chacun est
-          une page (« Ateliers à Ganges »), donc un vrai lien pour Google. */}
-      {onglets.length > 1 && <OngletsPages onglets={onglets} />}
-      {filtreCommune && filtreCommune.communes.length > 1 && <FiltreCommune {...filtreCommune} />}
+      {vitrine}
 
-      <div className="px-3 pt-4">
-        {titreListe && evenements.length > 0 && (
-          <h2 className="m-0 mb-2.5 px-1 font-title text-[16px]" style={{ color: '#1A1209' }}>{titreListe}</h2>
+      {/* « Tout le programme » : un bloc blanc qui remonte sur le fond crème. */}
+      <div style={programme ? { marginTop: 30, background: '#fff', borderTop: '1px solid #EEE6D8', borderRadius: '24px 24px 0 0', boxShadow: '0 -6px 18px rgba(44,28,16,0.05)', paddingBottom: 20 } : undefined}>
+        {programme && (
+          <div className="px-4 pb-3 pt-5">
+            <h2 className="m-0 font-title text-[18px] font-medium leading-[1.2]" style={{ color: '#1A1209', letterSpacing: '-0.01em' }}>{programme.titre}</h2>
+            <p className="m-0 mt-[3px] text-[13px]" style={{ color: '#6B5E4E' }}>{programme.sousTitre}</p>
+          </div>
         )}
-        {evenements.length === 0 ? (
-          <p className="m-0 px-1 pt-2 text-[14px]" style={{ color: '#6B5E4E' }}>{vide}</p>
-        ) : (
-          <ListeCartouches key={titre} evenements={evenements as unknown as EvenementCard[]} total={total} source={source} />
-        )}
+
+        {/* Les types, en haut, comme les filtres de l'agenda — mais chacun est
+            une page (« Ateliers à Ganges »), donc un vrai lien pour Google. */}
+        {onglets.length > 1 && <OngletsPages onglets={onglets} />}
+        {filtreCommune && filtreCommune.communes.length > 1 && <FiltreCommune {...filtreCommune} />}
+
+        <div className="px-3 pt-4">
+          {titreListe && evenements.length > 0 && (
+            <h2 className="m-0 mb-2.5 px-1 font-title text-[16px]" style={{ color: '#1A1209' }}>{titreListe}</h2>
+          )}
+          {evenements.length === 0 ? (
+            <p className="m-0 px-1 pt-2 text-[14px]" style={{ color: '#6B5E4E' }}>{vide}</p>
+          ) : (
+            <ListeCartouches key={titre} evenements={evenements as unknown as EvenementCard[]} total={total} source={source} paramsCarte={paramsCarte} />
+          )}
+        </div>
       </div>
 
       {liens.map(g => (
         <nav key={g.titre} aria-label={g.titre} className="mt-7 px-4">
           <h2 className="m-0 font-title text-[16px]" style={{ color: '#1A1209' }}>{g.titre}</h2>
+          {/* Les plus fournies en tuiles (Noël par commune), le reste en pastilles. */}
+          {g.tuiles ? (
+            <div className="mt-2.5 grid grid-cols-3 gap-2">
+              {g.liens.slice(0, g.tuiles).map(l => (
+                <Link key={l.href} href={l.href} style={{ display: 'block', minWidth: 0, borderRadius: 14, background: '#fff', border: '1px solid #E6DCC8', padding: 10, textDecoration: 'none' }}>
+                  <b className="font-title" style={{ display: 'block', fontSize: 20, fontWeight: 600, color: '#2D5A3D', lineHeight: 1 }}>{l.n}</b>
+                  <span style={{ display: 'block', marginTop: 4, fontSize: 12, fontWeight: 700, color: '#1A1209', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{l.label}</span>
+                </Link>
+              ))}
+            </div>
+          ) : null}
           <div className="mt-2.5 flex flex-wrap gap-2">
-            {g.liens.map(l => (
+            {(g.tuiles ? g.liens.slice(g.tuiles) : g.liens).map(l => (
               <Link
                 key={l.href}
                 href={l.href}
