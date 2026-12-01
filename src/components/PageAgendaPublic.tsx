@@ -11,6 +11,7 @@ import BottomNavBar from '@/components/BottomNavBar'
  */
 const NAV_H = 68
 import PartagerPage from '@/components/PartagerPage'
+import TitreVivant from '@/components/village/TitreVivant'
 import OngletsPages, { AttentePages, FiltreCommune } from '@/components/OngletsPages'
 import { lienEvenement } from '@/lib/lienEvenement'
 import { enJsonLd, SITE } from '@/lib/seo'
@@ -105,7 +106,7 @@ export default function PageAgendaPublic({ titre, resume, evenements, total, sou
       <div style={programme ? { marginTop: 30, background: '#fff', borderTop: '1px solid #EEE6D8', borderRadius: '24px 24px 0 0', boxShadow: '0 -6px 18px rgba(44,28,16,0.05)', paddingBottom: 20 } : undefined}>
         {programme && (
           <div className="px-4 pb-3 pt-5">
-            <h2 className="m-0 font-title text-[18px] font-medium leading-[1.2]" style={{ color: '#1A1209', letterSpacing: '-0.01em' }}>{programme.titre}</h2>
+            <h2 className="m-0 font-title text-[18px] font-medium leading-[1.2]" style={{ color: '#1A1209', letterSpacing: '-0.01em' }}>{vitrine ? <TitreVivant texte={programme.titre} /> : programme.titre}</h2>
             <p className="m-0 mt-[3px] text-[13px]" style={{ color: '#6B5E4E' }}>{programme.sousTitre}</p>
           </div>
         )}
@@ -129,7 +130,8 @@ export default function PageAgendaPublic({ titre, resume, evenements, total, sou
 
       {liens.map(g => (
         <nav key={g.titre} aria-label={g.titre} className="mt-7 px-4">
-          <h2 className="m-0 font-title text-[16px]" style={{ color: '#1A1209' }}>{g.titre}</h2>
+          {/* Avec la vitrine (Noël), les titres s'allument au défilement comme sur le Village (NoelVitrine). */}
+          <h2 className="m-0 font-title text-[16px]" style={{ color: '#1A1209' }}>{vitrine ? <TitreVivant texte={g.titre} /> : g.titre}</h2>
           {/* Les plus fournies en tuiles (Noël par commune), le reste en pastilles. */}
           {g.tuiles ? (
             <div className="mt-2.5 grid grid-cols-3 gap-2">

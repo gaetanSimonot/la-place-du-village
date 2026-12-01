@@ -39,6 +39,8 @@ interface Props {
   onFiltresChange: (f: Filtres) => void
   /** Callback optionnel à chaque changement (ex : snap sheet à half) */
   onChange?: () => void
+  /** Les seules catégories proposées (carte de Noël) ; toutes sinon. */
+  categories?: Categorie[]
 }
 
 /**
@@ -47,11 +49,11 @@ interface Props {
  * Chevrons haut/bas pour indiquer qu'on peut taper pour défiler.
  * Léger bounce au tap (scale 0.96 → 1) pour feedback haptique visuel.
  */
-export default function AgendaFilterWheel({ filtres, onFiltresChange, onChange }: Props) {
+export default function AgendaFilterWheel({ filtres, onFiltresChange, onChange, categories }: Props) {
   const quoiOptions = useMemo(() => [
     { value: '__tout' as CategorieOuTout, label: 'Tout' },
-    ...CATS.map(id => ({ value: id as CategorieOuTout, label: CATEGORIES[id].label })),
-  ], [])
+    ...(categories ?? CATS).map(id => ({ value: id as CategorieOuTout, label: CATEGORIES[id].label })),
+  ], [categories])
 
   const quoiValue: CategorieOuTout = (filtres.categories[0] as Categorie | undefined) ?? '__tout'
   const quandValue: QuandOuTout    = filtres.quand

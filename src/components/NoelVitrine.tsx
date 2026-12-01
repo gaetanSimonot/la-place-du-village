@@ -1,8 +1,9 @@
 'use client'
 import Link from 'next/link'
-import type { ReactNode } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { useFavorites } from '@/hooks/useFavorites'
 import ImageVignette from '@/components/ImageVignette'
+import TitreVivant, { useTitresVivants } from '@/components/village/TitreVivant'
 
 /**
  * LA VITRINE DE LA PAGE DE NOËL (maquette « B — Les immanquables ») : la
@@ -53,15 +54,24 @@ const Fleche = () => (
 
 export default function NoelVitrine({ immanquables, rangees }: { immanquables: CarteNoel[]; rangees: RangeeNoel[] }) {
   const { isFav, toggle } = useFavorites()
+  /* Les titres vivants, comme sur le Village : toute la page (vitrine,
+     « Tout le programme », « Noël par commune »…), pas seulement la vitrine.
+     La racine est le <main> du gabarit, trouvé avant l'effet du crochet. */
+  const vitrineRef = useRef<HTMLDivElement>(null)
+  const pageRef = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    ;(pageRef as { current: HTMLElement | null }).current = vitrineRef.current?.closest('main') ?? vitrineRef.current
+  }, [])
+  useTitresVivants(pageRef)
   return (
-    <div className="nv">
+    <div className="nv" ref={vitrineRef}>
       <style>{CSS}</style>
 
       {immanquables.length >= 3 && (
         <section aria-labelledby="nv-imm">
           <div className="nv-secH" style={{ paddingTop: 18 }}>
             <div>
-              <h2 id="nv-imm" className="nv-h2">Les immanquables</h2>
+              <h2 id="nv-imm" className="nv-h2"><TitreVivant texte="Les immanquables" /></h2>
               <p className="nv-p">Notre sélection de la saison</p>
             </div>
           </div>
@@ -99,7 +109,7 @@ export default function NoelVitrine({ immanquables, rangees }: { immanquables: C
                 <span className="nv-ico" style={{ background: r.fond, color: TEINTE[r.cle] }} aria-hidden>
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{ICONES[r.cle]}</svg>
                 </span>
-                <h2 id={`nv-${r.cle}`} className="nv-h2">{r.titre}</h2>
+                <h2 id={`nv-${r.cle}`} className="nv-h2 nv-rg"><TitreVivant texte={r.titre} /></h2>
               </div>
               <p className="nv-p">{r.sousTitre}</p>
             </div>
@@ -150,5 +160,10 @@ const CSS = `
 .nv-v{display:block;margin-top:2px;font-size:11px;color:#6B5E4E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (min-width:1024px){
   .nv-rail{flex-wrap:wrap;overflow:visible;scroll-snap-type:none}
+}
+/* Titre de rangée à côté de « Les N → » : un cran plus petit, pour que
+   « Illuminations & fêtes » grossi ne passe pas sur le lien. */
+@media (max-width:1023px){
+  .nv-rg .lpv-titre{font-size:19px}
 }
 `

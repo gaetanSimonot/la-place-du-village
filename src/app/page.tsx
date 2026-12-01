@@ -6,7 +6,7 @@ import { useMotionValue } from 'framer-motion'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
-import { EvenementCard, Filtres, ProduitCategorie, EtablissementCard, EtablissementType } from '@/lib/types'
+import { Categorie, EvenementCard, Filtres, ProduitCategorie, EtablissementCard, EtablissementType } from '@/lib/types'
 import { useTheme } from '@/components/ThemeProvider'
 import { useTerritoire } from '@/components/TerritoireProvider'
 import { cleLocale } from '@/lib/cleLocale'
@@ -349,14 +349,15 @@ export default function HomePage() {
   /* LE MODE « NOËL » — la carte des événements, réduite aux rendez-vous de
      Noël (même sélection que la page /agenda/<territoire>/noel, via
      /api/noel). Tout le reste est celui de l'agenda : liste, filtres date et
-     catégorie, fiches. La page de Noël y mène (?noel=1) ; hors saison la
-     liste est vide et le mode quitte la molette. */
+     catégorie (réduite aux catégories de la page), fiches. On n'y entre QUE
+     depuis la page de Noël (?noel=1) : il apparaît alors dans la molette, et
+     en disparaît dès qu'on le quitte — pas de carte de Noël oubliée allumée. */
   const [modeNoel, setModeNoel] = useState(false)
-  const { data: noelData } = useSWR<{ ids: string[] }>(
-    territoirePret ? `/api/noel${slugTerritoire ? `?territoire=${encodeURIComponent(slugTerritoire)}` : ''}` : null,
+  const { data: noelData } = useSWR<{ ids: string[]; categories: Categorie[] }>(
+    modeNoel && territoirePret ? `/api/noel${slugTerritoire ? `?territoire=${encodeURIComponent(slugTerritoire)}` : ''}` : null,
   )
   const idsNoel = useMemo(() => new Set(noelData?.ids ?? []), [noelData])
-  const noelDisponible = idsNoel.size > 0
+  const categoriesNoel = modeNoel ? noelData?.categories : undefined
 
   /* LE MODE « BONS PLANS » — même principe que le transport : hors `appMode`,
      il prend la carte (un point par commerce) et la feuille (la liste). Les
@@ -743,6 +744,10 @@ export default function HomePage() {
     if (sp0.has('mode') || sp0.has('tab') || sp0.has('splash')) return 'carte'
     return lireEntreeEnCache().page === 'village' ? 'village' : 'carte'
   })
+  /* La carte de Noël ne survit pas à une balade : quitter la carte (Village,
+     Favoris…) la referme, pour qu'on ne la prenne pas ensuite pour la carte
+     des événements. On n'y entre que depuis la page de Noël (?noel=1). */
+  useEffect(() => { if (navTab !== 'carte') setModeNoel(false) }, [navTab])
   /*
    * L'ÉCRAN D'ATTENTE D'AVANT LE DÉMARRAGE. La page préconstruite par le
    * serveur est la même pour tous et ne connaît pas la page d'arrivée du
@@ -1268,6 +1273,12 @@ export default function HomePage() {
         quand: (quand as import('@/lib/types').FiltreQuand) ?? prev.quand,
         date: /^\d{4}-\d{2}-\d{2}$/.test(date ?? '') ? date : prev.date ?? null,
       }))
+    }
+
+    // La carte de Noël s'ouvre toujours sur « Quand : Tout », et sur « Tout »
+    // ou la catégorie demandée — jamais sur un filtre resté d'avant.
+    if (mode === 'agenda' && sp.get('noel') === '1') {
+      setFiltres(f => ({ categories: cat ? f.categories : [], quand: 'toujours', date: null }))
     }
 
     // Onglet + filtres annuaire — défaut = commerces (1) si ?ann absent.
@@ -2019,14 +2030,6 @@ export default function HomePage() {
           if (m === 'evt') { setAppMode('agenda') }
           else { setAppMode('annuaire'); setAnnuaireTab(m === 'etab' ? 1 : 0) }
         }
-        // La carte de Noël : l'agenda, filtres remis sur « Tout ».
-        const entrerNoel = () => {
-          setModeTransport(false)
-          setModeBonsPlans(false)
-          setAppMode('agenda')
-          setFiltres({ categories: [], quand: 'toujours', date: null })
-          setModeNoel(true)
-        }
         const IconeSapin = () => (
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
@@ -2120,14 +2123,14 @@ export default function HomePage() {
                     { id: 'prod' as const, label: 'Producteurs' },
                     { id: 'etab' as const, label: 'Commerces' },
                     { id: 'evt' as const, label: 'Événements' },
-                    // La carte de Noël, en saison seulement (cf. modeNoel).
-                    ...(noelDisponible || modeNoel ? [{ id: 'noel' as const, label: 'Noël', icone: <IconeSapin /> }] : []),
+                    // La carte de Noël : seulement tant qu'on y est, venu de la page Noël (cf. modeNoel).
+                    ...(modeNoel ? [{ id: 'noel' as const, label: 'Noël', icone: <IconeSapin /> }] : []),
                     { id: 'bonsplans' as const, label: 'Bons plans' },
                     { id: 'transport' as const, label: 'Transport', icone: <IconeBus /> },
                   ]}
                   actif={modeTransport ? 'transport' : modeBonsPlans ? 'bonsplans' : modeNoel ? 'noel' : mapMode}
                   onChoisir={id => {
-                    if (id === 'noel') entrerNoel()
+                    if (id === 'noel') return
                     else if (id === 'transport') { setModeBonsPlans(false); setModeNoel(false); setModeTransport(true) }
                     else if (id === 'bonsplans') { setModeTransport(false); setModeNoel(false); setSelectedEtabId(null); setModeBonsPlans(true) }
                     // La sélection d'un commerce ne passe pas d'un mode à l'autre.
@@ -2145,6 +2148,7 @@ export default function HomePage() {
                 filtres={filtres}
                 onFiltresChange={setFiltres}
                 evenements={evenementsZoneToutesCats}
+                categories={categoriesNoel}
               />
             )}
 
@@ -2185,8 +2189,8 @@ export default function HomePage() {
                       {m.label}
                     </button>
                   ))}
-                  {(noelDisponible || modeNoel) && (
-                    <button onClick={entrerNoel} aria-label="Noël" className={modeNoel ? 'pcv-mapCtlOn' : undefined}>
+                  {modeNoel && (
+                    <button aria-label="Noël" aria-pressed className="pcv-mapCtlOn">
                       <IconeSapin />Noël
                     </button>
                   )}
@@ -2197,7 +2201,7 @@ export default function HomePage() {
                 </div>
                 {appMode === 'agenda' && !modeTransport && (
                   <div className="pcv-mapCtlFiltres">
-                    <AgendaFilterWheel filtres={filtres} onFiltresChange={setFiltres} />
+                    <AgendaFilterWheel filtres={filtres} onFiltresChange={setFiltres} categories={categoriesNoel} />
                     <AgendaDateButton filtres={filtres} onFiltresChange={setFiltres} />
                   </div>
                 )}
@@ -2753,6 +2757,7 @@ export default function HomePage() {
         onViewOnMap={handleViewOnMap}
         filtres={filtres}
         onFiltresChange={setFiltres}
+        categoriesProposees={categoriesNoel}
         mode={sheetMode}
         onModeChange={setSheetMode}
         sheetY={sheetY}

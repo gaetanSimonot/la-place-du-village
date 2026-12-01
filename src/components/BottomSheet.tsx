@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { motion, useMotionValue, animate, useDragControls, type MotionValue } from 'framer-motion'
-import { EvenementCard, Filtres, AppMode, ProducerCard, ProduitCategorie, EtablissementCard, EtablissementType } from '@/lib/types'
+import { Categorie, EvenementCard, Filtres, AppMode, ProducerCard, ProduitCategorie, EtablissementCard, EtablissementType } from '@/lib/types'
 import { dansZone, type ZoneCarte } from '@/lib/zoneCarte'
 import { PRODUIT_CATS } from '@/lib/produit-cats'
 import { ETAB_TYPE_LIST } from '@/lib/etablissement-types'
@@ -34,6 +34,8 @@ interface Props {
   onViewOnMap: (id: string) => void
   filtres: Filtres
   onFiltresChange: (f: Filtres) => void
+  /** Carte de Noël : les seules catégories proposées par « Que faire ». */
+  categoriesProposees?: Categorie[]
   mode: 'peek' | 'half' | 'full'
   onModeChange: (m: 'peek' | 'half' | 'full') => void
   navHeight: number
@@ -135,7 +137,7 @@ interface Props {
 
 export default function BottomSheet({
   evenements, loading, selectedId, onSelectEvent, onViewOnMap,
-  filtres, onFiltresChange, mode, onModeChange, navHeight, screenH,
+  filtres, onFiltresChange, categoriesProposees, mode, onModeChange, navHeight, screenH,
   onPeekHeightChange, proEvents = [], herosDiapo = null, onDiscoverPro, onOpenEvent,
   restoreToId = null, onListStateRestored,
   favIds = [], onToggleFav,
@@ -717,6 +719,7 @@ export default function BottomSheet({
                 <AgendaFilterWheel
                   filtres={filtres}
                   onFiltresChange={onFiltresChange}
+                  categories={categoriesProposees}
                   onChange={handleAgendaFilterChange}
                 />
               </div>

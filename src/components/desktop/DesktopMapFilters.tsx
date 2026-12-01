@@ -27,9 +27,11 @@ const QUAND: { value: FiltreQuand; label: string }[] = [
   { value: 'ce_mois',       label: 'Ce mois' },
 ]
 
-export default function DesktopMapFilters({ filtres, onFiltresChange, evenements }: {
+export default function DesktopMapFilters({ filtres, onFiltresChange, evenements, categories }: {
   filtres: Filtres
   onFiltresChange: (f: Filtres) => void
+  /** Les seules catégories proposées (carte de Noël) ; toutes sinon. */
+  categories?: Categorie[]
   /**
    * Les événements de la zone AVANT le filtre de catégorie : c'est la seule
    * liste qui puisse dire combien il y a d'événements derrière les entrées
@@ -47,7 +49,7 @@ export default function DesktopMapFilters({ filtres, onFiltresChange, evenements
   }, [evenements])
 
   const catActive = filtres.categories[0] as Categorie | undefined
-  const cats = Object.keys(CATEGORIES) as Categorie[]
+  const cats = categories ?? (Object.keys(CATEGORIES) as Categorie[])
 
   return (
     <aside className="pcv-only pcv-mapFlt pcv-scroll">
