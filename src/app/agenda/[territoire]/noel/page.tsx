@@ -93,7 +93,11 @@ function carte(e: Evenement, auj: string, mois = false): CarteNoel {
   }
 }
 
-/** Les rangées : une par catégorie de la carte, pour que « Les N » soit ce que la carte montre. */
+/**
+ * Les rangées : une par catégorie de la carte, pour que « Les N » soit ce que
+ * la carte montre. Mêmes catégories que CATEGORIES_NOEL (lib/agendaPublic) :
+ * ce sont les seules que « Que faire » propose sur la carte de Noël.
+ */
 const RANGEES: Omit<RangeeNoel, 'n' | 'hrefCarte' | 'cartes'>[] = [
   { cle: 'marche', titre: 'Marchés de Noël', sousTitre: 'Artisans, producteurs, vin chaud', fond: '#FEF3E2' },
   { cle: 'fete', titre: 'Illuminations & fêtes', sousTitre: 'Lancements, parades, santons', fond: '#FCE4EC' },
@@ -131,7 +135,14 @@ function vitrineDe(evts: Evenement[]) {
       cartes: dedans.filter(e => !!imageEvenement(e)).slice(0, 8).map(e => carte(e, auj)),
     }
   }).filter(r => r.n >= 3)
-  return { immanquables: immanquables.map(e => carte(e, auj, true)), rangees }
+  // Le bandeau sous le titre : marchés, fêtes, concerts — ceux qui en ont.
+  const chiffres = ([['marche', 'marché', 'marchés'], ['fete', 'fête', 'fêtes'], ['concert', 'concert', 'concerts']] as const)
+    .map(([cle, un, plusieurs]) => {
+      const n = evts.filter(e => categoriesDe(e).includes(cle)).length
+      return { cle, n, label: n > 1 ? plusieurs : un, href: `/?mode=agenda&noel=1&cat=${cle}` }
+    })
+    .filter(c => c.n > 0)
+  return { chiffres, immanquables: immanquables.map(e => carte(e, auj, true)), rangees }
 }
 
 /* ── La page ───────────────────────────────────────────────────────────── */
@@ -175,7 +186,10 @@ export default async function Noel({ params, searchParams }: Props) {
       )}
       arianeIci="Noël"
       resume={{ n, suite: p.type ? 'à venir' : suiteDuResume(n, nav.onglets) }}
-      vitrine={v && (v.immanquables.length >= 3 || v.rangees.length > 0) ? <NoelVitrine immanquables={v.immanquables} rangees={v.rangees} /> : undefined}
+      vitrine={v ? (
+        <NoelVitrine immanquables={v.immanquables} rangees={v.rangees} chiffres={v.chiffres}
+          hrefCarte="/?mode=agenda&noel=1" titre={titreDe(p.t, p.type, p.nav.communeNom)} />
+      ) : undefined}
       programme={v ? { titre: 'Tout le programme', sousTitre: `${n} événement${n > 1 ? 's' : ''}, du plus proche au plus lointain` } : undefined}
       paramsCarte="noel=1"
       evenements={p.evenements.slice(0, PAR_PAGE)}

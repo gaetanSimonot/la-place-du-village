@@ -518,6 +518,13 @@ const idsDeNoel = cache(async (): Promise<Set<string>> => {
   return new Set((data ?? []).map(e => e.id as string))
 })
 
+/**
+ * Les catégories de Noël : celles des rangées de la page Noël (marchés,
+ * fêtes, ateliers, concerts). La carte de Noël ne propose qu'elles dans
+ * « Que faire » — les autres restent sous « Tout ».
+ */
+export const CATEGORIES_NOEL = ['marche', 'fete', 'atelier', 'concert'] as const satisfies readonly Categorie[]
+
 /** Les rendez-vous de Noël d'un territoire (dans son périmètre), d'un type ou de tous. */
 export async function evenementsDeNoel(territoireSlug: string, cat?: Categorie, communeSlug?: string | null): Promise<Evenement[]> {
   const [ids, tous] = await Promise.all([idsDeNoel(), evenementsDuTerritoire(territoireSlug, cat)])

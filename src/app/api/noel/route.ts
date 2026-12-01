@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { categoriesDe, evenementsDeNoel, TYPES_SORTIE } from '@/lib/agendaPublic'
+import { CATEGORIES_NOEL, categoriesDe, evenementsDeNoel } from '@/lib/agendaPublic'
 import { territoireParDefaut, territoiresActifs } from '@/lib/territoires'
 
 /**
@@ -23,8 +23,8 @@ export async function GET(req: NextRequest) {
   if (!t) return NextResponse.json({ ids: [], categories: [] })
   const evts = await evenementsDeNoel(t.slug)
   // Les catégories proposées par les filtres de la carte de Noël : celles des
-  // onglets de la page Noël (les types qui ont au moins un rendez-vous).
-  const presentes = new Set(evts.flatMap(categoriesDe))
-  const categories = TYPES_SORTIE.filter(ty => presentes.has(ty.cat)).map(ty => ty.cat)
+  // rangées de la page Noël, quand elles ont au moins un rendez-vous.
+  const presentes = new Set<string>(evts.flatMap(categoriesDe))
+  const categories = CATEGORIES_NOEL.filter(c => presentes.has(c))
   return NextResponse.json({ ids: evts.map(e => e.id), categories })
 }

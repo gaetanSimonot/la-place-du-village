@@ -52,7 +52,18 @@ const Fleche = () => (
   </svg>
 )
 
-export default function NoelVitrine({ immanquables, rangees }: { immanquables: CarteNoel[]; rangees: RangeeNoel[] }) {
+/** Un chiffre du bandeau : « 62 marchés », vers la carte de Noël sur cette catégorie. */
+export interface ChiffreNoel { cle: string; n: number; label: string; href: string }
+
+export default function NoelVitrine({ immanquables, rangees, chiffres, hrefCarte, titre }: {
+  immanquables: CarteNoel[]
+  rangees: RangeeNoel[]
+  /** Le bandeau sous le titre (piste A) : les chiffres, Partager, Voir la carte. */
+  chiffres: ChiffreNoel[]
+  hrefCarte: string
+  /** Le titre de la page, pour le partage. */
+  titre: string
+}) {
   const { isFav, toggle } = useFavorites()
   /* Les titres vivants, comme sur le Village : toute la page (vitrine,
      « Tout le programme », « Noël par commune »…), pas seulement la vitrine.
@@ -66,6 +77,37 @@ export default function NoelVitrine({ immanquables, rangees }: { immanquables: C
   return (
     <div className="nv" ref={vitrineRef}>
       <style>{CSS}</style>
+
+      {/* Le bandeau : les chiffres de la saison, Partager le guide, Voir la carte. */}
+      <div className="nv-band">
+        {chiffres.length > 0 && (
+          <div className="nv-stats" style={{ gridTemplateColumns: `repeat(${chiffres.length}, 1fr)` }}>
+            {chiffres.map(c => (
+              <Link key={c.cle} href={c.href} onClick={versLaCarte} aria-label={`${c.n} ${c.label} sur la carte`}>
+                <b>{c.n}</b><span>{c.label}</span>
+              </Link>
+            ))}
+          </div>
+        )}
+        <div className="nv-cta">
+          <button type="button" className="nv-w" onClick={() => {
+            const url = window.location.href
+            if (navigator.share) navigator.share({ title: titre, url }).catch(() => {})
+            else navigator.clipboard.writeText(url).catch(() => {})
+          }}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /><polyline points="16 6 12 2 8 6" /><line x1="12" y1="2" x2="12" y2="15" />
+            </svg>
+            Partager le guide
+          </button>
+          <Link href={hrefCarte} onClick={versLaCarte} className="nv-g">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" /><line x1="9" y1="3" x2="9" y2="18" /><line x1="15" y1="6" x2="15" y2="21" />
+            </svg>
+            Voir la carte
+          </Link>
+        </div>
+      </div>
 
       {immanquables.length >= 3 && (
         <section aria-labelledby="nv-imm">
@@ -136,6 +178,16 @@ export default function NoelVitrine({ immanquables, rangees }: { immanquables: C
 }
 
 const CSS = `
+.nv-band{margin:14px 12px 0;border-radius:20px;background:linear-gradient(180deg,#24492F,#1B3826);color:#fff;padding:12px}
+.nv-stats{display:grid;gap:6px;margin-bottom:10px}
+.nv-stats a{display:block;min-width:0;border-radius:12px;background:rgba(255,255,255,.12);padding:8px 10px;color:#fff;text-decoration:none}
+.nv-stats b{display:block;font-family:var(--font-title),'Plus Jakarta Sans',sans-serif;font-size:20px;font-weight:600;line-height:1}
+.nv-stats span{display:block;margin-top:3px;font-size:11px;font-weight:600;color:rgba(255,255,255,.82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nv-cta{display:flex;gap:8px}
+.nv-cta>*{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;height:42px;border-radius:12px;font-size:13.5px;font-weight:800;cursor:pointer;text-decoration:none;font-family:inherit;white-space:nowrap}
+.nv-w{background:#fff;color:#2D5A3D;border:0}
+.nv-g{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28)}
+@media (min-width:1024px){.nv-band{max-width:560px;margin-left:16px}}
 .nv-h2{margin:0;font-family:var(--font-title),'Plus Jakarta Sans',sans-serif;font-weight:500;font-size:18px;line-height:1.2;letter-spacing:-.01em;color:#1A1209}
 .nv-p{margin:2px 0 0;font-size:12px;color:#6B5E4E}
 .nv-secH{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:26px 16px 10px}
