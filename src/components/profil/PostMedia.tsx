@@ -20,10 +20,42 @@ export default function PostMedia({ media }: { media: MediaItem[] | null | undef
     <div className="flex flex-col gap-2">
       {photos.length > 0 && <PhotoGrid urls={photos.map(p => p.url)} />}
       {others.map((m, i) => {
+        if (m.t === 'video')   return <VideoCard key={`vd-${i}`} url={m.url} />
         if (m.t === 'youtube') return <YouTubeCard key={`yt-${i}`} id={m.id} />
         if (m.t === 'link')    return <LinkCard key={`lk-${i}`} item={m} />
         return null
       })}
+    </div>
+  )
+}
+
+/**
+ * La vidéo envoyée, lue DANS la publication comme sur Facebook : lecteur
+ * natif (lecture, son, plein écran), sans quitter le fil. On ne charge que
+ * l'en-tête du fichier (preload="metadata") : la première image sert
+ * d'aperçu, le reste ne part qu'au toucher de « lecture ». `#t=0.1` force
+ * cette première image sur iOS, qui sinon affiche un cadre noir.
+ * Une vidéo qui sort de l'écran se met en pause.
+ */
+function VideoCard({ url }: { url: string }) {
+  const ref = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    const v = ref.current
+    if (!v || typeof IntersectionObserver === 'undefined') return
+    const obs = new IntersectionObserver(([e]) => { if (!e.isIntersecting && !v.paused) v.pause() }, { threshold: 0.2 })
+    obs.observe(v)
+    return () => obs.disconnect()
+  }, [])
+  return (
+    <div className="overflow-hidden rounded-[12px] bg-black" onClick={e => e.stopPropagation()}>
+      <video
+        ref={ref}
+        src={`${url}#t=0.1`}
+        controls
+        playsInline
+        preload="metadata"
+        className="block max-h-[70vh] w-full"
+      />
     </div>
   )
 }

@@ -5,8 +5,12 @@ export type MediaItem =
   | { t: 'photo'; url: string }
   | { t: 'youtube'; id: string }
   | { t: 'link'; url: string; title?: string | null; description?: string | null; image?: string | null }
+  /** Vidéo envoyée depuis le téléphone (admin), lue dans la publication. */
+  | { t: 'video'; url: string }
 
 export const MAX_PHOTOS = 10
+/** Une vidéo par publication, 50 Mo max (limite du bucket `moments`). */
+export const MAX_VIDEO_MO = 50
 
 /** Extrait l'ID vidéo YouTube d'une URL (watch, youtu.be, shorts, embed). */
 export function youtubeId(url: string): string | null {
@@ -48,7 +52,9 @@ export function youtubeEmbed(id: string): string {
  * - link : url http(s) ; title/description/image optionnels (strings courtes)
  * Limite le nombre de photos à MAX_PHOTOS, et au global à 6 items.
  */
-export function sanitizeMedia(input: unknown): MediaItem[] {
+export function sanitizeMedia(input: unknown, opts: { video?: boolean } = {}): MediaItem[] {
+  // `video` : seulement les publications d'un admin (api/posts) — ailleurs
+  // (forum…), une vidéo envoyée est ignorée.
   if (!Array.isArray(input)) return []
   const out: MediaItem[] = []
   let photoCount = 0
@@ -59,6 +65,10 @@ export function sanitizeMedia(input: unknown): MediaItem[] {
       if (photoCount >= MAX_PHOTOS) continue
       photoCount++
       out.push({ t: 'photo', url: it.url })
+    } else if (opts.video && it.t === 'video' && typeof it.url === 'string' && isStorageUrl(it.url)) {
+      // Une seule vidéo par publication.
+      if (out.some(m => m.t === 'video')) continue
+      out.push({ t: 'video', url: it.url })
     } else if (it.t === 'youtube' && typeof it.id === 'string' && /^[\w-]{11}$/.test(it.id)) {
       out.push({ t: 'youtube', id: it.id })
     } else if (it.t === 'link' && typeof it.url === 'string' && /^https?:\/\//i.test(it.url) && it.url.length <= 600) {

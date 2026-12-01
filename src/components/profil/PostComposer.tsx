@@ -6,8 +6,8 @@ import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/hooks/useAuth'
 import ClientPortal from '@/components/ClientPortal'
 import EmbedPicker, { type EmbedItem } from '@/components/EmbedPicker'
-import { compressAndUpload } from '@/lib/clientUpload'
-import { type MediaItem, MAX_PHOTOS, youtubeId, youtubeThumb } from '@/lib/postMedia'
+import { compressAndUpload, uploadViaSignedUrl } from '@/lib/clientUpload'
+import { type MediaItem, MAX_PHOTOS, MAX_VIDEO_MO, youtubeId, youtubeThumb } from '@/lib/postMedia'
 import IdentitePicker from '@/components/IdentitePicker'
 
 export type Visibility = 'public' | 'amis' | 'prive'
@@ -65,6 +65,28 @@ export default function PostComposer({ authorName, authorAvatar, onClose, onPost
   const fileRef = useRef<HTMLInputElement>(null)
 
   const photoCount = media.filter(m => m.t === 'photo').length
+  const aUneVideo = media.some(m => m.t === 'video')
+
+  /* La vidéo (admin seulement) : envoyée telle quelle, 50 Mo max, une par
+     publication. La progression s'affiche sur le bouton. */
+  const videoRef = useRef<HTMLInputElement>(null)
+  const [progresVideo, setProgresVideo] = useState<number | null>(null)
+  async function handlePickVideo(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    if (!/^video\/(mp4|quicktime|webm)$/.test(file.type)) { toast.error('Format vidéo non pris en charge (MP4, MOV, WebM)'); return }
+    if (file.size > MAX_VIDEO_MO * 1024 * 1024) { toast.error(`Vidéo trop lourde (${MAX_VIDEO_MO} Mo max)`); return }
+    setUploading(true); setProgresVideo(0)
+    try {
+      const { publicUrl } = await uploadViaSignedUrl({ file, kind: 'post-video', onProgress: setProgresVideo })
+      setMedia(prev => [...prev.filter(m => m.t !== 'video'), { t: 'video', url: publicUrl }])
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Échec de l’envoi de la vidéo')
+    } finally {
+      setUploading(false); setProgresVideo(null)
+    }
+  }
 
   async function handlePickPhotos(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? [])
@@ -318,6 +340,13 @@ export default function PostComposer({ authorName, authorAvatar, onClose, onPost
             )}
             {/* YouTube + liens en cartes pleine largeur */}
             {media.map((m, i) => {
+              if (m.t === 'video') return (
+                <div key={i} className="relative overflow-hidden rounded-[12px] bg-black">
+                  <button type="button" onClick={() => removeMedia(i)} aria-label="Retirer la vidéo"
+                    className="absolute right-2 top-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-black/65 text-white" style={{ fontSize: 13, lineHeight: 1 }}>×</button>
+                  <video src={m.url} controls playsInline preload="metadata" className="block max-h-[320px] w-full" />
+                </div>
+              )
               if (m.t === 'youtube') return (
                 <div key={i} className="relative overflow-hidden rounded-[12px] bg-black">
                   <button type="button" onClick={() => removeMedia(i)} aria-label="Retirer"
@@ -390,8 +419,16 @@ export default function PostComposer({ authorName, authorAvatar, onClose, onPost
             <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading || photoCount >= MAX_PHOTOS}
               className="inline-flex items-center gap-1.5 rounded-full bg-cremeDeep px-3 py-1.5 text-[11.5px] font-extrabold text-primary disabled:opacity-50">
               <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" /></svg>
-              {uploading ? '…' : 'Photo'}
+              {uploading && progresVideo === null ? '…' : 'Photo'}
             </button>
+            {isAdmin && (
+              <button type="button" onClick={() => videoRef.current?.click()} disabled={uploading}
+                aria-label={aUneVideo ? 'Remplacer la vidéo' : 'Ajouter une vidéo'}
+                className="inline-flex items-center gap-1.5 rounded-full bg-cremeDeep px-3 py-1.5 text-[11.5px] font-extrabold text-primary disabled:opacity-50">
+                <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="5" width="14" height="14" rx="2" /><polygon points="22 8 16 12 22 16 22 8" /></svg>
+                {progresVideo !== null ? `${Math.round(progresVideo)} %` : aUneVideo ? 'Changer' : 'Vidéo'}
+              </button>
+            )}
             <button type="button" onClick={() => setLinkOpen(o => !o)}
               className="inline-flex items-center gap-1.5 rounded-full bg-cremeDeep px-3 py-1.5 text-[11.5px] font-extrabold text-primary">
               <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></svg>
@@ -408,6 +445,7 @@ export default function PostComposer({ authorName, authorAvatar, onClose, onPost
 
         <input ref={fileRef} type="file" accept="image/*" multiple onChange={handlePickPhotos} style={{ display: 'none' }} />
         <input ref={linkImgFileRef} type="file" accept="image/*" onChange={handlePickLinkImage} style={{ display: 'none' }} />
+        {isAdmin && <input ref={videoRef} type="file" accept="video/mp4,video/quicktime,video/webm" onChange={handlePickVideo} style={{ display: 'none' }} />}
 
         {/* Broadcast admin — visible seulement pour les admins */}
         {isAdmin && (

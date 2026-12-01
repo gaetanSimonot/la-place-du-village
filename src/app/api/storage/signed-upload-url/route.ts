@@ -22,7 +22,7 @@ import { requireUser } from '@/lib/server-auth'
  * Returns : { uploadUrl, token, publicUrl, path, bucket }
  */
 
-type UploadKind = 'event-image' | 'product-image' | 'admin-edit' | 'profile-banner' | 'profile-avatar' | 'hub-hero-intro' | 'film-affiche' | 'post-media' | 'moment-image' | 'moment-video' | 'radio-audio'
+type UploadKind = 'event-image' | 'product-image' | 'admin-edit' | 'profile-banner' | 'profile-avatar' | 'hub-hero-intro' | 'film-affiche' | 'post-media' | 'post-video' | 'moment-image' | 'moment-video' | 'radio-audio'
 
 const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp'])
 const VIDEO_MIME = new Set(['video/mp4', 'video/quicktime', 'video/webm'])
@@ -62,12 +62,12 @@ export async function POST(req: NextRequest) {
   const size = Number(body?.size ?? 0)
   const refId = body?.refId ? String(body.refId) : null
 
-  if (!kind || !['event-image', 'product-image', 'admin-edit', 'profile-banner', 'profile-avatar', 'hub-hero-intro', 'film-affiche', 'post-media', 'moment-image', 'moment-video', 'radio-audio'].includes(kind)) {
+  if (!kind || !['event-image', 'product-image', 'admin-edit', 'profile-banner', 'profile-avatar', 'hub-hero-intro', 'film-affiche', 'post-media', 'post-video', 'moment-image', 'moment-video', 'radio-audio'].includes(kind)) {
     return NextResponse.json({ error: 'kind invalide' }, { status: 400 })
   }
 
   // Validation MIME + taille selon le kind (vidéo = MIME vidéo + 50 Mo).
-  const isVideo = kind === 'moment-video'
+  const isVideo = kind === 'moment-video' || kind === 'post-video'
   const isAudio = kind === 'radio-audio'
   const allowedMime = isAudio ? AUDIO_MIME : isVideo ? VIDEO_MIME : ALLOWED_MIME
   const maxBytes = isAudio ? MAX_AUDIO_BYTES : isVideo ? MAX_VIDEO_BYTES : MAX_BYTES
@@ -168,6 +168,16 @@ export async function POST(req: NextRequest) {
     // Média joint à un post (mur) ou un message (chat) — tout user authentifié.
     // Path random sous son propre userId → pas d'écrasement, pas d'accès croisé.
     bucket = 'reference-photos'
+    path = `posts/${ctx.userId}/${randomName()}.${extFromMime(mimeType)}`
+  } else if (kind === 'post-video') {
+    // Vidéo jointe à une publication — admins seulement (un bucket vidéo
+    // ouvert à tous serait un hébergeur gratuit). Rangée dans `moments`, le
+    // seul bucket réglé pour la vidéo (50 Mo, MP4/MOV/WebM), sous `posts/` :
+    // jamais touché par le ménage des moments (suppression par chemin exact).
+    if (!ctx.isAdmin) {
+      return NextResponse.json({ error: 'Réservé aux admins' }, { status: 403 })
+    }
+    bucket = 'moments'
     path = `posts/${ctx.userId}/${randomName()}.${extFromMime(mimeType)}`
   } else if (kind === 'radio-audio') {
     // L'émission de la semaine, déposée depuis l'ordinateur. Réservée aux

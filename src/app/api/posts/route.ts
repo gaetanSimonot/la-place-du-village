@@ -37,7 +37,8 @@ export async function POST(req: NextRequest) {
     sur_village?: unknown; etablissement_id?: unknown
   }
 
-  const cleanMedia = sanitizeMedia(media)
+  // La vidéo est réservée aux admins (jugé ici, jamais sur la foi du client).
+  const cleanMedia = sanitizeMedia(media, { video: ctx.isAdmin })
 
   if (typeof texte !== 'string') {
     return NextResponse.json({ error: 'Texte requis' }, { status: 400 })
