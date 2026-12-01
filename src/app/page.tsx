@@ -349,14 +349,17 @@ export default function HomePage() {
   /* LE MODE « NOËL » — la carte des événements, réduite aux rendez-vous de
      Noël (même sélection que la page /agenda/<territoire>/noel, via
      /api/noel). Tout le reste est celui de l'agenda : liste, filtres date et
-     catégorie (réduite aux catégories de la page), fiches. On n'y entre QUE
-     depuis la page de Noël (?noel=1) : il apparaît alors dans la molette, et
-     en disparaît dès qu'on le quitte — pas de carte de Noël oubliée allumée. */
+     catégorie (réduite aux catégories de la page), fiches. Il est dans la
+     molette en saison, mais la carte ne s'ouvre JAMAIS dessus d'elle-même :
+     on y est en venant de la page de Noël (?noel=1) ou en le choisissant, et
+     quitter la carte le referme — pas de carte de Noël oubliée allumée. */
   const [modeNoel, setModeNoel] = useState(false)
   const { data: noelData } = useSWR<{ ids: string[]; categories: Categorie[] }>(
-    modeNoel && territoirePret ? `/api/noel${slugTerritoire ? `?territoire=${encodeURIComponent(slugTerritoire)}` : ''}` : null,
+    territoirePret ? `/api/noel${slugTerritoire ? `?territoire=${encodeURIComponent(slugTerritoire)}` : ''}` : null,
   )
   const idsNoel = useMemo(() => new Set(noelData?.ids ?? []), [noelData])
+  // Hors saison (aucun rendez-vous de Noël à venir), le mode quitte la molette.
+  const noelDisponible = idsNoel.size > 0
   const categoriesNoel = modeNoel ? noelData?.categories : undefined
 
   /* LE MODE « BONS PLANS » — même principe que le transport : hors `appMode`,
@@ -2030,6 +2033,14 @@ export default function HomePage() {
           if (m === 'evt') { setAppMode('agenda') }
           else { setAppMode('annuaire'); setAnnuaireTab(m === 'etab' ? 1 : 0) }
         }
+        // Choisir « Noël » dans la molette : l'agenda, filtres remis sur « Tout ».
+        const entrerNoel = () => {
+          setModeTransport(false)
+          setModeBonsPlans(false)
+          setAppMode('agenda')
+          setFiltres({ categories: [], quand: 'toujours', date: null })
+          setModeNoel(true)
+        }
         const IconeSapin = () => (
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
@@ -2123,14 +2134,14 @@ export default function HomePage() {
                     { id: 'prod' as const, label: 'Producteurs' },
                     { id: 'etab' as const, label: 'Commerces' },
                     { id: 'evt' as const, label: 'Événements' },
-                    // La carte de Noël : seulement tant qu'on y est, venu de la page Noël (cf. modeNoel).
-                    ...(modeNoel ? [{ id: 'noel' as const, label: 'Noël', icone: <IconeSapin /> }] : []),
+                    // La carte de Noël, en saison (cf. modeNoel).
+                    ...(noelDisponible || modeNoel ? [{ id: 'noel' as const, label: 'Noël', icone: <IconeSapin /> }] : []),
                     { id: 'bonsplans' as const, label: 'Bons plans' },
                     { id: 'transport' as const, label: 'Transport', icone: <IconeBus /> },
                   ]}
                   actif={modeTransport ? 'transport' : modeBonsPlans ? 'bonsplans' : modeNoel ? 'noel' : mapMode}
                   onChoisir={id => {
-                    if (id === 'noel') return
+                    if (id === 'noel') entrerNoel()
                     else if (id === 'transport') { setModeBonsPlans(false); setModeNoel(false); setModeTransport(true) }
                     else if (id === 'bonsplans') { setModeTransport(false); setModeNoel(false); setSelectedEtabId(null); setModeBonsPlans(true) }
                     // La sélection d'un commerce ne passe pas d'un mode à l'autre.
@@ -2189,8 +2200,8 @@ export default function HomePage() {
                       {m.label}
                     </button>
                   ))}
-                  {modeNoel && (
-                    <button aria-label="Noël" aria-pressed className="pcv-mapCtlOn">
+                  {(noelDisponible || modeNoel) && (
+                    <button onClick={entrerNoel} aria-label="Noël" className={modeNoel ? 'pcv-mapCtlOn' : undefined}>
                       <IconeSapin />Noël
                     </button>
                   )}
