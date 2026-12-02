@@ -24,6 +24,7 @@ import DiscoverPromoModal, { FREQ_LABEL } from '@/components/DiscoverPromoModal'
 import CircuitBonPlan, { type FicheBonPlan } from '@/components/CircuitBonPlan'
 import BottomNavBar from '@/components/BottomNavBar'
 import { shareLink } from '@/lib/share'
+import { ecranBureau } from '@/lib/bureau'
 import RadioPastille from '@/components/RadioPastille'
 
 interface Promotion {
@@ -190,9 +191,11 @@ export default function PromotionsClient() {
     if (!p) return
     promoOuverte.current = true
     if (sp.get('profiter') !== '1') setDiscoverModal(p)
+    // Sur ordinateur : vers l'app, comme le bouton (openUseConfirm).
+    else if (ecranBureau()) router.push('/app?depuis=bon-plan')
     else if (!user) openAuthModal('/promotions')
     else setConfirmModal(p)
-  }, [loading, authLoading, promos, user, openAuthModal])
+  }, [loading, authLoading, promos, user, openAuthModal, router])
 
   // Checkout direct plan Habitant (CTA de la modal quota promo).
   const [checkoutLoading, setCheckoutLoading] = useState(false)
@@ -217,6 +220,9 @@ export default function PromotionsClient() {
 
   // Étape 1 : clic "J'en profite" → ouvre la modale de confirmation position.
   const openUseConfirm = (promo: Promotion) => {
+    // Sur ordinateur, un bon plan ne s'utilise pas : on le présente en
+    // caisse, sur place, depuis son téléphone. On envoie vers l'app.
+    if (ecranBureau()) { router.push('/app?depuis=bon-plan'); return }
     if (!user) { openAuthModal('/promotions'); return }
     setConfirmModal(promo)
   }

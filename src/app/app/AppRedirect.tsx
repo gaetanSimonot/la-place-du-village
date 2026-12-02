@@ -14,7 +14,7 @@ const TERRA = '#C14A2B'
 const GREEN = '#3E7A52'
 const INK = '#2E211A'
 
-type Phase = 'detecting' | 'ios' | 'ios-inapp' | 'android' | 'redirect'
+type Phase = 'detecting' | 'ios' | 'ios-inapp' | 'android' | 'redirect' | 'ordinateur'
 
 // Android quand le Play Store est indisponible : installation de la PWA
 const ANDROID_STEPS: { title: React.ReactNode; text: React.ReactNode }[] = [
@@ -84,7 +84,14 @@ export default function AppRedirect() {
       setPhase('redirect'); window.location.href = PLAY_URL; return
     }
 
-    // 4. Tout le reste (desktop Mac/PC, appareil inconnu) → site normal.
+    // 4. Ordinateur venu d'un « J'en profite » (bons plans) : on reste ici et
+    //    on explique — un bon plan s'utilise sur place, avec le téléphone.
+    if (new URLSearchParams(window.location.search).get('depuis') === 'bon-plan') {
+      setPhase('ordinateur')
+      return
+    }
+
+    // 5. Tout le reste (desktop Mac/PC, appareil inconnu) → site normal.
     //    Par sécurité on ne redirige JAMAIS vers le Play Store par défaut.
     setPhase('redirect')
     window.location.replace(SITE_URL)
@@ -141,6 +148,39 @@ export default function AppRedirect() {
             <>
               <p style={{ textAlign: 'center', color: '#8A7D70', fontSize: 14, margin: '8px 0 0' }}>Redirection en cours…</p>
               {fallbackButtons}
+            </>
+          )}
+
+          {phase === 'ordinateur' && (
+            <>
+              <h1 style={{ margin: '0 0 6px', textAlign: 'center', fontFamily: 'var(--font-dm-serif), Georgia, serif', fontSize: 24, color: INK }}>
+                Téléchargez l&apos;app pour en profiter
+              </h1>
+              <p style={{ margin: '0 0 18px', textAlign: 'center', fontSize: 14, lineHeight: 1.5, color: '#6E6256' }}>
+                Un bon plan s&apos;utilise sur place, chez le commerçant :
+                vous le présentez depuis votre téléphone.
+              </p>
+
+              <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                {[
+                  { titre: <>Sur votre téléphone, ouvrez <strong style={{ color: TERRA }}>laplaceduvillage.app</strong></>, texte: <>avec Chrome (Android) ou Safari (iPhone)</> },
+                  { titre: <>Installez l&apos;app</>, texte: <>la page vous guide, en quelques secondes</> },
+                  { titre: <>Chez le commerçant, touchez « J&apos;en profite »</>, texte: <>et montrez l&apos;écran en caisse</> },
+                ].map((s, i) => (
+                  <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+                    <span style={{ flexShrink: 0, width: 26, height: 26, borderRadius: 13, background: GREEN, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 800 }}>{i + 1}</span>
+                    <span style={{ fontSize: 14.5, lineHeight: 1.4 }}>
+                      <span style={{ display: 'block', fontWeight: 700 }}>{s.titre}</span>
+                      <span style={{ display: 'block', color: '#6E6256', fontSize: 13.5 }}>{s.texte}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 20 }}>
+                {PLAY_STORE_AVAILABLE && <a href={PLAY_URL} target="_blank" rel="noopener noreferrer" style={btnPrimary}>{playSvg} Voir sur Google Play</a>}
+                <a href="/promotions" style={btnGhost}>Retour aux bons plans</a>
+              </div>
             </>
           )}
 
