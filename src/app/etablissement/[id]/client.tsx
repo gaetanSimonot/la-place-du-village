@@ -131,6 +131,8 @@ export default function EtablissementPageClient({ id, onBack, initial }: { id: s
   const [publicPreview, setPublicPreview] = useState(false)
   const [loading, setLoading]       = useState(!initial)
   const [photoIdx, setPhotoIdx]     = useState(0)
+  // Ordinateur : « À propos » replié tant qu'on ne demande pas la suite.
+  const [aproposOuvert, setAproposOuvert] = useState(false)
   /** Loupe sur la photo regardée — le carrousel garde le balayage. */
   const [zoomOuvert, setZoomOuvert] = useState(false)
   // Même loupe en tirant la fiche vers le bas quand elle est tout en haut.
@@ -416,7 +418,7 @@ export default function EtablissementPageClient({ id, onBack, initial }: { id: s
   const CARD: React.CSSProperties = { backgroundColor: '#fff', borderRadius: 16, padding: '16px 18px', border: '1px solid #F0EAE0', boxShadow: '0 1px 4px rgba(44,28,16,0.04)' }
 
   return (
-    <div className="pcv-fiche" style={{ minHeight: '100dvh', backgroundColor: '#FDFAF5', fontFamily: 'var(--font-body), sans-serif' }}>
+    <div className="pcv-fiche pcv-ficheEt" style={{ minHeight: '100dvh', backgroundColor: '#FDFAF5', fontFamily: 'var(--font-body), sans-serif' }}>
 
       {/* Bannière aperçu public — masque l'édition, bouton pour en sortir */}
       {publicPreview && (
@@ -436,8 +438,11 @@ export default function EtablissementPageClient({ id, onBack, initial }: { id: s
         </div>
       )}
 
+      {/* Ordinateur : la colonne de gauche (galerie + vignettes). Sur
+          téléphone, l'enveloppe n'existe pas (display: contents). */}
+      <div className="pcv-etGauche">
       {/* Photo / Carousel swipable */}
-      <div ref={heroRef} style={{ position: 'relative', height: 290, backgroundColor: typeInfo.bg, overflow: 'hidden' }}>
+      <div ref={heroRef} className="pcv-etHero" style={{ position: 'relative', height: 290, backgroundColor: typeInfo.bg, overflow: 'hidden' }}>
         {/* Floating top actions */}
         <div style={{ position: 'absolute', top: 48, left: 0, right: 0, padding: '0 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', zIndex: 6 }}>
           <button onClick={() => onBack ? onBack() : goBack()} aria-label="Retour" style={{
@@ -602,6 +607,20 @@ export default function EtablissementPageClient({ id, onBack, initial }: { id: s
           </div>
         )}
       </div>
+      {/* Ordinateur : les vignettes, cliquables (l'active entourée de vert). */}
+      {photos.length > 1 && (
+        <div className="pcv-only pcv-etVignettes">
+          {photos.map((url, i) => (
+            <button key={i} type="button" className={i === photoIdx ? 'on' : undefined} aria-label={`Photo ${i + 1}`}
+                    aria-pressed={i === photoIdx}
+                    onClick={() => { const el = photosScrollerRef.current; if (el) el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' }); setPhotoIdx(i) }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={url} alt="" loading="lazy" />
+            </button>
+          ))}
+        </div>
+      )}
+      </div>
 
       {/* ContentCard sliding up */}
       <div style={{ position: 'relative', zIndex: 4, marginTop: -20, backgroundColor: '#fff', borderRadius: '24px 24px 0 0', paddingBottom: 24 }}>
@@ -633,6 +652,13 @@ export default function EtablissementPageClient({ id, onBack, initial }: { id: s
                 <circle cx="12" cy="10" r="2.5"/>
               </svg>
               {etab.adresse ?? etab.commune}
+            </div>
+          )}
+          {/* Ordinateur : Appeler / Itinéraire juste sous le nom (au lieu de
+              la barre collante qui flottait au milieu du texte). */}
+          {(etab.contact_tel || mapsUrl) && (
+            <div className="pcv-only pcv-etContact">
+              <BoutonsContact tel={etab.contact_tel} mapsUrl={mapsUrl} />
             </div>
           )}
         </div>
@@ -682,7 +708,12 @@ export default function EtablissementPageClient({ id, onBack, initial }: { id: s
           const { accroche, presentation } = descriptionsFiche(etab.description_courte, etab.description_longue)
           if (!accroche && !presentation) return null
           return (
-            <div style={CARD}>
+            // Ordinateur : replié à ~200 px, dégradé, « Lire la suite » (pcv-etApropos).
+            <div style={CARD} className={`pcv-etApropos${aproposOuvert ? ' ouvert' : ''}`}>
+              <button type="button" className="pcv-only pcv-etLire" aria-expanded={aproposOuvert}
+                      onClick={() => setAproposOuvert(o => !o)}>
+                {aproposOuvert ? 'Réduire' : 'Lire la suite'}
+              </button>
               <h3 style={{ fontSize: 11, fontWeight: 800, color: '#8A7A6A', margin: '0 0 8px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>À propos</h3>
               {accroche && (
                 <TexteRiche
@@ -883,7 +914,8 @@ export default function EtablissementPageClient({ id, onBack, initial }: { id: s
 
         {/* Bons plans actuels — visibles par tous les visiteurs */}
         {etabPromos.length > 0 && (
-          <div style={CARD}>
+          // Ordinateur : remonté en tête de colonne, sous les actions (order).
+          <div style={CARD} className="pcv-etBonPlan">
             <p style={{ fontSize: 11, fontWeight: 800, color: '#E8622A', margin: '0 0 12px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
               🎁 Bons plans
             </p>
@@ -1029,42 +1061,16 @@ export default function EtablissementPageClient({ id, onBack, initial }: { id: s
       </div>
       </div>
 
-      {/* Sticky bottom bar V3 — Appeler + Itinéraire */}
+      {/* Sticky bottom bar V3 — Appeler + Itinéraire. Téléphone seulement
+          (pcv-hide) : sur ordinateur, les mêmes boutons sont sous le nom. */}
       {(etab.contact_tel || mapsUrl) && (
-        <div style={{
+        <div className="pcv-hide" style={{
           position: 'sticky', bottom: 0, left: 0, right: 0, zIndex: 30,
           backgroundColor: '#fff', borderTop: '1px solid #EDE8E0',
           padding: '12px 16px 16px', display: 'flex', alignItems: 'center', gap: 10,
           boxShadow: '0 -4px 16px rgba(44,28,16,0.04)',
         }}>
-          {etab.contact_tel && (
-            <a href={`tel:${etab.contact_tel}`} style={{
-              flex: 1, height: 46, borderRadius: 13,
-              backgroundColor: '#fff', border: '1px solid #E8E0D4',
-              fontSize: 12, fontWeight: 700, color: '#1A1209',
-              cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-              textDecoration: 'none',
-            }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-              </svg>
-              Appeler
-            </a>
-          )}
-          {mapsUrl && (
-            <a href={mapsUrl} target="_blank" rel="noopener noreferrer" style={{
-              flex: etab.contact_tel ? 1.5 : 1, height: 46, borderRadius: 13,
-              backgroundColor: '#2D5A3D', color: '#fff', border: 'none',
-              fontSize: 13, fontWeight: 700,
-              cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-              textDecoration: 'none',
-            }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <polygon points="3 11 22 2 13 21 11 13 3 11"/>
-              </svg>
-              Itinéraire
-            </a>
-          )}
+          <BoutonsContact tel={etab.contact_tel} mapsUrl={mapsUrl} />
         </div>
       )}
 
@@ -1245,5 +1251,41 @@ function ModuleCinemaAdmin({ etab }: {
         </div>
       </label>
     </div>
+  )
+}
+
+/** Appeler + Itinéraire : la barre collante du téléphone, et sous le nom sur ordinateur. */
+function BoutonsContact({ tel, mapsUrl }: { tel?: string | null; mapsUrl?: string | null }) {
+  return (
+    <>
+      {tel && (
+        <a href={`tel:${tel}`} style={{
+          flex: 1, height: 46, borderRadius: 13,
+          backgroundColor: '#fff', border: '1px solid #E8E0D4',
+          fontSize: 12, fontWeight: 700, color: '#1A1209',
+          cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+          textDecoration: 'none',
+        }}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+          </svg>
+          Appeler
+        </a>
+      )}
+      {mapsUrl && (
+        <a href={mapsUrl} target="_blank" rel="noopener noreferrer" style={{
+          flex: tel ? 1.5 : 1, height: 46, borderRadius: 13,
+          backgroundColor: '#2D5A3D', color: '#fff', border: 'none',
+          fontSize: 13, fontWeight: 700,
+          cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+          textDecoration: 'none',
+        }}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+          </svg>
+          Itinéraire
+        </a>
+      )}
+    </>
   )
 }
