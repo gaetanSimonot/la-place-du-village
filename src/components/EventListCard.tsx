@@ -155,7 +155,7 @@ export default function EventListCard({ evt, isSelected = false, onSelect, onVie
 
           <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
             {lieu?.lat && lieu?.lng && (
-              <button onClick={e => { e.preventDefault(); e.stopPropagation(); onViewOnMap?.() }}
+              <button aria-label="Voir sur la carte" onClick={e => { e.preventDefault(); e.stopPropagation(); onViewOnMap?.() }}
                 style={{ width: 26, height: 26, borderRadius: 7, backgroundColor: '#EDE8DF', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#6B5E4E' }}>
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
@@ -163,13 +163,13 @@ export default function EventListCard({ evt, isSelected = false, onSelect, onVie
                 </svg>
               </button>
             )}
-            <button onClick={e => { e.preventDefault(); e.stopPropagation(); onToggleFav?.() }}
+            <button aria-label={isFav ? 'Retirer des favoris' : 'Ajouter aux favoris'} onClick={e => { e.preventDefault(); e.stopPropagation(); onToggleFav?.() }}
               style={{ width: 26, height: 26, borderRadius: 7, backgroundColor: '#EDE8DF', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <svg width="13" height="13" viewBox="0 0 24 24" fill={isFav ? '#EC407A' : 'none'} stroke={isFav ? '#EC407A' : '#6B5E4E'} strokeWidth="2">
                 <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
               </svg>
             </button>
-            <button onClick={e => {
+            <button aria-label="Partager" onClick={e => {
               e.preventDefault(); e.stopPropagation()
               const url = `${window.location.origin}${lienEvenement(evt)}`
               if (navigator.share) { navigator.share({ title: evt.titre, url }).catch(() => {}) }

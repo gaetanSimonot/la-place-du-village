@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import PageAgendaPublic from '@/components/PageAgendaPublic'
-import NoelVitrine, { type CarteNoel, type RangeeNoel } from '@/components/NoelVitrine'
+import NoelVitrine, { NoelBandeau, type CarteNoel, type RangeeNoel } from '@/components/NoelVitrine'
 import { aLaCommune, categoriesDe, evenementsDeNoel, navNoel, suiteDuResume, typeParSlug, dansLeTerritoire, territoirePublic, PAR_PAGE } from '@/lib/agendaPublic'
 import { territoireParSlug } from '@/lib/territoires'
 import { CATEGORIES } from '@/lib/categories'
@@ -145,6 +145,19 @@ function vitrineDe(evts: Evenement[]) {
   return { chiffres, immanquables: immanquables.map(e => carte(e, auj, true)), rangees }
 }
 
+const MOIS_LONGS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']
+
+/**
+ * La phrase d'intro du héros (ordinateur) : « Marchés, illuminations, ateliers
+ * et concerts dans les Cévennes, jusqu’au 3 janvier. » — la date est celle du
+ * dernier rendez-vous de la liste.
+ */
+function chapoDe(evts: Evenement[], ou: string): string {
+  const fin = evts.reduce((m, e) => { const d = e.date_fin ?? e.date_debut; return d && d > m ? d : m }, '')
+  const d = fin ? jour(fin) : null
+  return `Marchés, illuminations, ateliers et concerts ${ou}${d ? `, jusqu’au ${d.getUTCDate() === 1 ? '1er' : d.getUTCDate()} ${MOIS_LONGS[d.getUTCMonth()]}` : ''}.`
+}
+
 /* ── La page ───────────────────────────────────────────────────────────── */
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
@@ -186,10 +199,12 @@ export default async function Noel({ params, searchParams }: Props) {
       )}
       arianeIci="Noël"
       resume={{ n, suite: p.type ? 'à venir' : suiteDuResume(n, nav.onglets) }}
-      vitrine={v ? (
-        <NoelVitrine immanquables={v.immanquables} rangees={v.rangees} chiffres={v.chiffres}
-          hrefCarte="/?mode=agenda&noel=1" titre={titreDe(p.t, p.type, p.nav.communeNom)} />
+      ordinateur
+      heros={v ? (
+        <NoelBandeau chiffres={v.chiffres} hrefCarte="/?mode=agenda&noel=1" titre={titreDe(p.t, p.type, p.nav.communeNom)} />
       ) : undefined}
+      chapo={v ? chapoDe(p.evenements, ou) : undefined}
+      vitrine={v ? <NoelVitrine immanquables={v.immanquables} rangees={v.rangees} /> : undefined}
       programme={v ? { titre: 'Tout le programme', sousTitre: `${n} événement${n > 1 ? 's' : ''}, du plus proche au plus lointain` } : undefined}
       paramsCarte="noel=1"
       evenements={p.evenements.slice(0, PAR_PAGE)}

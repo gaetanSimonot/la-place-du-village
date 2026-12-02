@@ -112,8 +112,28 @@ html, body {
   .lpv-titre[data-actif] .lpv-titre-v1 { color: #2D5A3D; }
   .lpv-titre[data-actif] .lpv-titre-v2 { color: #C84B2F; }
 }
+/* Sur ordinateur, seulement sous `.lpv-titre-pc` (pages refondues pour
+   l'ordinateur : Noël, accueil) : 28 px, même accent. Place à droite : le
+   grossissement déborde vers la droite. */
+@media (min-width: 1024px) {
+  .lpv-titre-pc .lpv-titre {
+    display: inline-block;
+    white-space: nowrap;
+    font-family: var(--font-body), sans-serif;
+    font-weight: 800;
+    font-size: 28px;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    transform-origin: left center;
+    transition: transform .5s cubic-bezier(.22, 1, .36, 1);
+  }
+  .lpv-titre-pc .lpv-titre > span { color: #1A1209; transition: color .5s ease; }
+  .lpv-titre-pc .lpv-titre[data-actif] { transform: scale(1.15); }
+  .lpv-titre-pc .lpv-titre[data-actif] .lpv-titre-v1 { color: #2D5A3D; }
+  .lpv-titre-pc .lpv-titre[data-actif] .lpv-titre-v2 { color: #C84B2F; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .lpv-titre, .lpv-titre > span { transition: none; }
+  .lpv-titre, .lpv-titre > span { transition: none !important; }
 }
 
 /* Écran de bienvenue (page.tsx) : un trait orange qui glisse sous le titre

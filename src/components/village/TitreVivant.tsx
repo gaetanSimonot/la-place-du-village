@@ -17,8 +17,13 @@ import { useEffect, type RefObject } from 'react'
  * autour. Styles : globals.css, `.lpv-titre` (téléphone seulement — sur
  * ordinateur, le titre garde son style d'origine).
  */
-export default function TitreVivant({ texte }: { texte: string }) {
-  const i = texte.lastIndexOf(' ')
+export default function TitreVivant({ texte, coupe }: {
+  texte: string
+  /** Nombre de mots en vert (« Que | faire ? ») ; sinon le dernier mot seul est orange. */
+  coupe?: number
+}) {
+  const mots = texte.split(' ')
+  const i = coupe && coupe < mots.length ? mots.slice(0, coupe).join(' ').length : texte.lastIndexOf(' ')
   const debut = i > 0 ? texte.slice(0, i) : ''
   const fin = i > 0 ? texte.slice(i + 1) : texte
   return (
@@ -44,13 +49,18 @@ const LIGNE_ACCENT = 0.65
  * grand titre du haut qui a l'accent.
  *
  * L'état s'écrit en attribut (`data-actif`) directement sur l'élément, au
- * défilement : aucun rendu React. Téléphone seulement.
+ * défilement : aucun rendu React. Téléphone seulement, sauf `ordinateur` :
+ * la page a aussi ses titres vivants sur ordinateur (styles : la classe
+ * `lpv-titre-pc` sur un ancêtre, globals.css). Là, la règle de la maquette
+ * PC : parmi les titres visibles (bas > 0, haut < 80 % de l'écran), celui
+ * dont le haut est le plus proche de 38 % de la hauteur.
  */
-export function useTitresVivants(ref: RefObject<HTMLElement>) {
+export function useTitresVivants(ref: RefObject<HTMLElement>, { ordinateur = false }: { ordinateur?: boolean } = {}) {
   useEffect(() => {
     const racine = ref.current
     if (!racine) return
-    if (window.matchMedia('(min-width: 1024px)').matches) return
+    const pc = window.matchMedia('(min-width: 1024px)').matches
+    if (pc && !ordinateur) return
     const defileur = racine.closest('.pcv-panel') as HTMLElement | null
     const cible: HTMLElement | Window = defileur ?? window
 
@@ -59,10 +69,22 @@ export function useTitresVivants(ref: RefObject<HTMLElement>) {
     const maj = () => {
       raf = 0
       const cadre = defileur ? defileur.getBoundingClientRect() : { top: 0, height: window.innerHeight }
-      const milieu = cadre.top + cadre.height * LIGNE_ACCENT
+      const titres = Array.from(racine.querySelectorAll('[data-titre-vivant]'))
       let choisi: Element | null = null
-      for (const t of Array.from(racine.querySelectorAll('[data-titre-vivant]'))) {
-        if (t.getBoundingClientRect().top < milieu) choisi = t
+      if (pc) {
+        const vise = cadre.top + cadre.height * 0.38
+        let ecart = Infinity
+        for (const t of titres) {
+          const r = t.getBoundingClientRect()
+          if (r.bottom <= cadre.top || r.top >= cadre.top + cadre.height * 0.8) continue
+          const d = Math.abs(r.top - vise)
+          if (d < ecart) { ecart = d; choisi = t }
+        }
+      } else {
+        const milieu = cadre.top + cadre.height * LIGNE_ACCENT
+        for (const t of titres) {
+          if (t.getBoundingClientRect().top < milieu) choisi = t
+        }
       }
       if (choisi !== actif) {
         actif?.removeAttribute('data-actif')
@@ -87,5 +109,5 @@ export function useTitresVivants(ref: RefObject<HTMLElement>) {
       window.removeEventListener('resize', surDefile)
       actif?.removeAttribute('data-actif')
     }
-  }, [ref])
+  }, [ref, ordinateur])
 }

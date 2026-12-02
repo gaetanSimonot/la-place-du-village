@@ -11,6 +11,10 @@ import TitreVivant, { useTitresVivants } from '@/components/village/TitreVivant'
  * arrivent toutes préparées du serveur (app/agenda/[territoire]/noel) ;
  * « Les N → » ouvre LA CARTE DE NOËL (mode Noël de la carte, ?noel=1) sur
  * cette catégorie, date « Tout ».
+ *
+ * Sur ordinateur (maquette « noel-pc-equilibre ») : le bandeau passe à droite
+ * du titre (NoelBandeau, rendu dans le héros du gabarit), les immanquables en
+ * grille 3 × 2, chaque rangée sur une ligne de 6 avec ses flèches ‹ ›.
  */
 
 export interface CarteNoel {
@@ -55,69 +59,125 @@ const Fleche = () => (
 /** Un chiffre du bandeau : « 62 marchés », vers la carte de Noël sur cette catégorie. */
 export interface ChiffreNoel { cle: string; n: number; label: string; href: string }
 
-export default function NoelVitrine({ immanquables, rangees, chiffres, hrefCarte, titre }: {
-  immanquables: CarteNoel[]
-  rangees: RangeeNoel[]
-  /** Le bandeau sous le titre (piste A) : les chiffres, Partager, Voir la carte. */
+/**
+ * Le bandeau : les chiffres de la saison, Partager le guide, Voir la carte.
+ * Sous le titre sur téléphone, à sa droite sur ordinateur (héros du gabarit).
+ */
+export function NoelBandeau({ chiffres, hrefCarte, titre }: {
   chiffres: ChiffreNoel[]
   hrefCarte: string
   /** Le titre de la page, pour le partage. */
   titre: string
 }) {
+  return (
+    <div className="nv-band">
+      <style>{CSS_BANDEAU}</style>
+      {chiffres.length > 0 && (
+        <div className="nv-stats" style={{ gridTemplateColumns: `repeat(${chiffres.length}, 1fr)` }}>
+          {chiffres.map(c => (
+            <Link key={c.cle} href={c.href} onClick={versLaCarte} aria-label={`${c.n} ${c.label} sur la carte`}>
+              <b>{c.n}</b><span>{c.label}</span>
+            </Link>
+          ))}
+        </div>
+      )}
+      <div className="nv-cta">
+        <button type="button" className="nv-w" onClick={() => {
+          const url = window.location.href
+          if (navigator.share) navigator.share({ title: titre, url }).catch(() => {})
+          else navigator.clipboard.writeText(url).catch(() => {})
+        }}>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /><polyline points="16 6 12 2 8 6" /><line x1="12" y1="2" x2="12" y2="15" />
+          </svg>
+          Partager le guide
+        </button>
+        <Link href={hrefCarte} onClick={versLaCarte} className="nv-g">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" /><line x1="9" y1="3" x2="9" y2="18" /><line x1="15" y1="6" x2="15" y2="21" />
+          </svg>
+          Voir la carte
+        </Link>
+      </div>
+    </div>
+  )
+}
+
+/** Une rangée thématique : titre, « Les N → », flèches (ordinateur), le rail. */
+function Rangee({ r }: { r: RangeeNoel }) {
+  const rail = useRef<HTMLDivElement>(null)
+  const defiler = (sens: number) => { const el = rail.current; if (el) el.scrollBy({ left: sens * el.clientWidth, behavior: 'smooth' }) }
+  return (
+    <section aria-labelledby={`nv-${r.cle}`} className="nv-sec">
+      <div className="nv-secH">
+        <div style={{ minWidth: 0 }}>
+          <div className="nv-l">
+            <span className="nv-ico" style={{ background: r.fond, color: TEINTE[r.cle] }} aria-hidden>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{ICONES[r.cle]}</svg>
+            </span>
+            <div style={{ minWidth: 0 }}>
+              <h2 id={`nv-${r.cle}`} className="nv-h2 nv-rg"><TitreVivant texte={r.titre} /></h2>
+              <p className="nv-p nv-pPc">{r.sousTitre}</p>
+            </div>
+          </div>
+          <p className="nv-p nv-pTel">{r.sousTitre}</p>
+        </div>
+        <div className="nv-shR">
+          <Link href={r.hrefCarte} onClick={versLaCarte} className="nv-tous" aria-label={`${r.titre} : les ${r.n} sur la carte`}>
+            <span className="nv-voir">Voir les</span><span className="nv-les">Les</span> {r.n} <Fleche />
+          </Link>
+          <button type="button" className="nv-nav" aria-label="Précédents" onClick={() => defiler(-1)}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><polyline points="15 18 9 12 15 6" /></svg>
+          </button>
+          <button type="button" className="nv-nav" aria-label="Suivants" onClick={() => defiler(1)}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><polyline points="9 18 15 12 9 6" /></svg>
+          </button>
+        </div>
+      </div>
+      <div className="nv-rail nv-railRg" ref={rail}>
+        {r.cartes.map(e => (
+          <Link key={e.id} href={e.href} className="nv-sm">
+            <span className="nv-im">
+              <ImageVignette src={e.image} alt="" loading="lazy" style={{ objectPosition: e.position }} />
+              <span className="nv-d">{e.date}</span>
+            </span>
+            <b>{e.titre}</b>
+            {e.commune && <span className="nv-v">{e.commune}</span>}
+          </Link>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+export default function NoelVitrine({ immanquables, rangees }: {
+  immanquables: CarteNoel[]
+  rangees: RangeeNoel[]
+}) {
   const { isFav, toggle } = useFavorites()
   /* Les titres vivants, comme sur le Village : toute la page (vitrine,
-     « Tout le programme », « Noël par commune »…), pas seulement la vitrine.
-     La racine est le <main> du gabarit, trouvé avant l'effet du crochet. */
+     « Tout le programme », « Noël par commune »…), pas seulement la vitrine,
+     et aussi sur ordinateur. La racine est le <main> du gabarit, trouvé avant
+     l'effet du crochet. */
   const vitrineRef = useRef<HTMLDivElement>(null)
   const pageRef = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
     ;(pageRef as { current: HTMLElement | null }).current = vitrineRef.current?.closest('main') ?? vitrineRef.current
   }, [])
-  useTitresVivants(pageRef)
+  useTitresVivants(pageRef, { ordinateur: true })
   return (
     <div className="nv" ref={vitrineRef}>
       <style>{CSS}</style>
 
-      {/* Le bandeau : les chiffres de la saison, Partager le guide, Voir la carte. */}
-      <div className="nv-band">
-        {chiffres.length > 0 && (
-          <div className="nv-stats" style={{ gridTemplateColumns: `repeat(${chiffres.length}, 1fr)` }}>
-            {chiffres.map(c => (
-              <Link key={c.cle} href={c.href} onClick={versLaCarte} aria-label={`${c.n} ${c.label} sur la carte`}>
-                <b>{c.n}</b><span>{c.label}</span>
-              </Link>
-            ))}
-          </div>
-        )}
-        <div className="nv-cta">
-          <button type="button" className="nv-w" onClick={() => {
-            const url = window.location.href
-            if (navigator.share) navigator.share({ title: titre, url }).catch(() => {})
-            else navigator.clipboard.writeText(url).catch(() => {})
-          }}>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /><polyline points="16 6 12 2 8 6" /><line x1="12" y1="2" x2="12" y2="15" />
-            </svg>
-            Partager le guide
-          </button>
-          <Link href={hrefCarte} onClick={versLaCarte} className="nv-g">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" /><line x1="9" y1="3" x2="9" y2="18" /><line x1="15" y1="6" x2="15" y2="21" />
-            </svg>
-            Voir la carte
-          </Link>
-        </div>
-      </div>
-
       {immanquables.length >= 3 && (
-        <section aria-labelledby="nv-imm">
-          <div className="nv-secH" style={{ paddingTop: 18 }}>
+        <section aria-labelledby="nv-imm" className="nv-sec">
+          <div className="nv-secH nv-secH1">
             <div>
               <h2 id="nv-imm" className="nv-h2"><TitreVivant texte="Les immanquables" /></h2>
               <p className="nv-p">Notre sélection de la saison</p>
             </div>
           </div>
-          <div className="nv-rail">
+          <div className="nv-rail nv-imm">
             {immanquables.map(e => (
               <Link key={e.id} href={e.href} className="nv-big">
                 <ImageVignette src={e.image} alt="" loading="lazy" style={{ objectPosition: e.position }} />
@@ -143,41 +203,12 @@ export default function NoelVitrine({ immanquables, rangees, chiffres, hrefCarte
         </section>
       )}
 
-      {rangees.map(r => (
-        <section key={r.cle} aria-labelledby={`nv-${r.cle}`}>
-          <div className="nv-secH">
-            <div style={{ minWidth: 0 }}>
-              <div className="nv-l">
-                <span className="nv-ico" style={{ background: r.fond, color: TEINTE[r.cle] }} aria-hidden>
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{ICONES[r.cle]}</svg>
-                </span>
-                <h2 id={`nv-${r.cle}`} className="nv-h2 nv-rg"><TitreVivant texte={r.titre} /></h2>
-              </div>
-              <p className="nv-p">{r.sousTitre}</p>
-            </div>
-            <Link href={r.hrefCarte} onClick={versLaCarte} className="nv-tous" aria-label={`${r.titre} : les ${r.n} sur la carte`}>
-              Les {r.n} <Fleche />
-            </Link>
-          </div>
-          <div className="nv-rail">
-            {r.cartes.map(e => (
-              <Link key={e.id} href={e.href} className="nv-sm">
-                <span className="nv-im">
-                  <ImageVignette src={e.image} alt="" loading="lazy" style={{ objectPosition: e.position }} />
-                  <span className="nv-d">{e.date}</span>
-                </span>
-                <b>{e.titre}</b>
-                {e.commune && <span className="nv-v">{e.commune}</span>}
-              </Link>
-            ))}
-          </div>
-        </section>
-      ))}
+      {rangees.map(r => <Rangee key={r.cle} r={r} />)}
     </div>
   )
 }
 
-const CSS = `
+const CSS_BANDEAU = `
 .nv-band{margin:14px 12px 0;border-radius:20px;background:linear-gradient(180deg,#24492F,#1B3826);color:#fff;padding:12px}
 .nv-stats{display:grid;gap:6px;margin-bottom:10px}
 .nv-stats a{display:block;min-width:0;border-radius:12px;background:rgba(255,255,255,.12);padding:8px 10px;color:#fff;text-decoration:none}
@@ -187,12 +218,28 @@ const CSS = `
 .nv-cta>*{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;height:42px;border-radius:12px;font-size:13.5px;font-weight:800;cursor:pointer;text-decoration:none;font-family:inherit;white-space:nowrap}
 .nv-w{background:#fff;color:#2D5A3D;border:0}
 .nv-g{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28)}
-@media (min-width:1024px){.nv-band{max-width:560px;margin-left:16px}}
+@media (min-width:1024px){
+  .nv-band{margin:0;border-radius:22px;background:#1F4A30;padding:14px;box-shadow:0 14px 36px rgba(31,74,48,.22)}
+  .nv-stats{gap:10px;margin-bottom:10px}
+  .nv-stats a{border-radius:14px;background:rgba(255,255,255,.1);padding:16px 18px;transition:background .15s}
+  .nv-stats a:hover{background:rgba(255,255,255,.16)}
+  .nv-stats b{font-size:34px;font-weight:500}
+  .nv-stats span{margin-top:6px;font-size:13px;color:rgba(255,255,255,.85)}
+  .nv-cta{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .nv-cta>*{height:48px;font-size:14.5px;gap:8px}
+  .nv-g{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3)}
+}
+`
+
+const CSS = `
 .nv-h2{margin:0;font-family:var(--font-title),'Plus Jakarta Sans',sans-serif;font-weight:500;font-size:18px;line-height:1.2;letter-spacing:-.01em;color:#1A1209}
 .nv-p{margin:2px 0 0;font-size:12px;color:#6B5E4E}
+.nv-pPc,.nv-voir,.nv-nav{display:none}
 .nv-secH{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:26px 16px 10px}
+.nv-secH1{padding-top:18px}
 .nv-l{display:flex;align-items:center;gap:8px}
 .nv-ico{width:26px;height:26px;flex:none;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.nv-shR{flex:none;display:flex;align-items:center;gap:8px}
 .nv-tous{flex:none;display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:#C84B2F;text-decoration:none;white-space:nowrap}
 .nv-rail{display:flex;gap:10px;overflow-x:auto;padding:0 16px 4px;scroll-snap-type:x mandatory;scroll-padding-inline:16px;scrollbar-width:none}
 .nv-rail::-webkit-scrollbar{display:none}
@@ -210,12 +257,45 @@ const CSS = `
 .nv-d{position:absolute;left:7px;top:7px;border-radius:8px;background:#fff;padding:3px 7px;font-size:10.5px;font-weight:800;color:#1A1209;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .nv-sm b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:7px;font-size:13px;font-weight:700;line-height:1.3}
 .nv-v{display:block;margin-top:2px;font-size:11px;color:#6B5E4E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (min-width:1024px){
-  .nv-rail{flex-wrap:wrap;overflow:visible;scroll-snap-type:none}
-}
 /* Titre de rangée à côté de « Les N → » : un cran plus petit, pour que
    « Illuminations & fêtes » grossi ne passe pas sur le lien. */
 @media (max-width:1023px){
   .nv-rg .lpv-titre{font-size:19px}
+}
+/* ── Ordinateur : maquette « noel-pc-equilibre » ── */
+@media (min-width:1024px){
+  .nv-sec{margin-top:52px}
+  .nv-secH,.nv-secH1{align-items:flex-end;gap:20px;padding:0 0 16px}
+  .nv-h2{line-height:1.15;padding:2px 0}
+  .nv-p{margin-top:4px;font-size:13.5px}
+  .nv-pPc{display:block}.nv-pTel{display:none}
+  .nv-l{gap:12px}
+  .nv-ico{width:40px;height:40px;border-radius:12px}
+  .nv-ico svg{width:18px;height:18px}
+  .nv-tous{font-size:13.5px;gap:5px;margin-right:6px}
+  .nv-voir{display:inline}.nv-les{display:none}
+  .nv-nav{width:36px;height:36px;border-radius:50%;border:1px solid #E8E0D4;background:#fff;color:#1A1209;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .nv-nav:hover{border-color:#2D5A3D;color:#2D5A3D}
+  .nv-rail{padding:0}
+  /* Immanquables : grille 3 × 2. */
+  .nv-imm{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;overflow:visible;scroll-snap-type:none}
+  .nv-big{width:auto;height:280px;box-shadow:0 8px 24px rgba(44,28,16,.14)}
+  .nv-big img{transition:transform .3s}
+  .nv-big:hover img{transform:scale(1.03)}
+  .nv-big::after{background:linear-gradient(180deg,rgba(16,10,4,0) 30%,rgba(16,10,4,.55) 58%,rgba(16,10,4,.92) 100%)}
+  .nv-in{left:18px;right:18px;bottom:16px}
+  .nv-tag{font-size:10px;padding:3px 8px}
+  .nv-big b{margin-top:8px;font-size:20px}
+  .nv-m{margin-top:6px;font-size:13px;opacity:.92}
+  .nv-hrt{top:12px;right:12px;width:34px;height:34px}
+  /* Rangées : une seule ligne de 6, défilement par les flèches. */
+  .nv-railRg{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 5*16px)/6);gap:16px;scroll-behavior:smooth}
+  .nv-sm{width:auto}
+  .nv-im{height:auto;aspect-ratio:4/3}
+  .nv-im img{transition:transform .3s}
+  .nv-sm:hover .nv-im img{transform:scale(1.04)}
+  .nv-d{left:8px;top:8px;padding:3px 8px;font-size:11px}
+  .nv-sm b{margin-top:9px;font-size:14px}
+  .nv-v{margin-top:3px;font-size:12px}
 }
 `
