@@ -103,10 +103,24 @@ export function NoelBandeau({ chiffres, hrefCarte, titre }: {
   )
 }
 
+/** Les flèches ‹ › d'un rail (ordinateur seulement, `.nv-nav`) : une largeur de rail par clic. */
+function Fleches({ rail }: { rail: React.RefObject<HTMLDivElement> }) {
+  const defiler = (sens: number) => { const el = rail.current; if (el) el.scrollBy({ left: sens * el.clientWidth, behavior: 'smooth' }) }
+  return (
+    <>
+      <button type="button" className="nv-nav" aria-label="Précédents" onClick={() => defiler(-1)}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><polyline points="15 18 9 12 15 6" /></svg>
+      </button>
+      <button type="button" className="nv-nav" aria-label="Suivants" onClick={() => defiler(1)}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><polyline points="9 18 15 12 9 6" /></svg>
+      </button>
+    </>
+  )
+}
+
 /** Une rangée thématique : titre, « Les N → », flèches (ordinateur), le rail. */
 function Rangee({ r }: { r: RangeeNoel }) {
   const rail = useRef<HTMLDivElement>(null)
-  const defiler = (sens: number) => { const el = rail.current; if (el) el.scrollBy({ left: sens * el.clientWidth, behavior: 'smooth' }) }
   return (
     <section aria-labelledby={`nv-${r.cle}`} className="nv-sec">
       <div className="nv-secH">
@@ -126,12 +140,7 @@ function Rangee({ r }: { r: RangeeNoel }) {
           <Link href={r.hrefCarte} onClick={versLaCarte} className="nv-tous" aria-label={`${r.titre} : les ${r.n} sur la carte`}>
             <span className="nv-voir">Voir les</span><span className="nv-les">Les</span> {r.n} <Fleche />
           </Link>
-          <button type="button" className="nv-nav" aria-label="Précédents" onClick={() => defiler(-1)}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><polyline points="15 18 9 12 15 6" /></svg>
-          </button>
-          <button type="button" className="nv-nav" aria-label="Suivants" onClick={() => defiler(1)}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><polyline points="9 18 15 12 9 6" /></svg>
-          </button>
+          <Fleches rail={rail} />
         </div>
       </div>
       <div className="nv-rail nv-railRg" ref={rail}>
@@ -160,6 +169,7 @@ export default function NoelVitrine({ immanquables, rangees }: {
      et aussi sur ordinateur. La racine est le <main> du gabarit, trouvé avant
      l'effet du crochet. */
   const vitrineRef = useRef<HTMLDivElement>(null)
+  const railImm = useRef<HTMLDivElement>(null)
   const pageRef = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
     ;(pageRef as { current: HTMLElement | null }).current = vitrineRef.current?.closest('main') ?? vitrineRef.current
@@ -176,8 +186,14 @@ export default function NoelVitrine({ immanquables, rangees }: {
               <h2 id="nv-imm" className="nv-h2"><TitreVivant texte="Les immanquables" /></h2>
               <p className="nv-p">Notre sélection de la saison</p>
             </div>
+            {/* Ordinateur : une ligne de 3, les flèches font défiler le reste. */}
+            {immanquables.length > 3 && (
+              <div className="nv-shR">
+                <Fleches rail={railImm} />
+              </div>
+            )}
           </div>
-          <div className="nv-rail nv-imm">
+          <div className="nv-rail nv-imm" ref={railImm}>
             {immanquables.map(e => (
               <Link key={e.id} href={e.href} className="nv-big">
                 <ImageVignette src={e.image} alt="" loading="lazy" style={{ objectPosition: e.position }} />
@@ -278,7 +294,7 @@ const CSS = `
   .nv-nav:hover{border-color:#2D5A3D;color:#2D5A3D}
   .nv-rail{padding:0}
   /* Immanquables : grille 3 × 2. */
-  .nv-imm{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;overflow:visible;scroll-snap-type:none}
+  .nv-imm{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 2*16px)/3);gap:16px;scroll-behavior:smooth}
   .nv-big{width:auto;height:280px;box-shadow:0 8px 24px rgba(44,28,16,.14)}
   .nv-big img{transition:transform .3s}
   .nv-big:hover img{transform:scale(1.03)}
