@@ -1313,8 +1313,10 @@ export default function HomePage() {
     // Recherche selon l'onglet annuaire courant (déduit depuis l'URL)
     const q = sp.get('q')
     if (q) {
-      if (annTabFromUrl === 0) setProducerSearch(q)
-      else                     setEtabSearch(q)
+      // Agenda : le filtre texte des événements (« Voir tout » de la recherche).
+      if (mode === 'agenda')        setSearchQuery(q)
+      else if (annTabFromUrl === 0) setProducerSearch(q)
+      else                          setEtabSearch(q)
     }
   }, [])
 

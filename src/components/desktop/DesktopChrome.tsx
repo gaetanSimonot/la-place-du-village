@@ -8,6 +8,7 @@ import { useAuthModal } from '@/contexts/AuthModalContext'
 import HubSearchModal from '@/components/HubSearchModal'
 import useSWR from 'swr'
 import RadioPastille from '@/components/RadioPastille'
+import DesktopRecherche from '@/components/desktop/DesktopRecherche'
 import { useAdminSession } from '@/hooks/useAdminSession'
 import { sectionVisible } from '@/lib/visibilite'
 import type { PayloadRadio } from '@/lib/radio'
@@ -138,6 +139,7 @@ export default function DesktopChrome() {
 
   const [plusOuvert, setPlusOuvert] = useState(false)
   const [rechercheOuverte, setRechercheOuverte] = useState(false)
+  const [requeteToutVoir, setRequeteToutVoir] = useState('')
   const plusRef = useRef<HTMLDivElement | null>(null)
 
   // Le menu se referme au clic ailleurs et sur Échap.
@@ -213,18 +215,9 @@ export default function DesktopChrome() {
           </nav>
 
           <div className="pcv-hdR">
-            <button
-              type="button"
-              className="pcv-srch"
-              onClick={() => setRechercheOuverte(true)}
-              aria-label="Rechercher"
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                   strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="11" cy="11" r="7" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-              <span>Rechercher…</span>
-            </button>
+            {/* La recherche s'ouvre sous le champ, sans quitter la page ;
+                « Voir tous les résultats » ouvre la page de résultats. */}
+            <DesktopRecherche onToutVoir={q => { setRequeteToutVoir(q); setRechercheOuverte(true) }} />
 
             <Link href="/ajouter" className="pcv-btnP">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -271,10 +264,12 @@ export default function DesktopChrome() {
       <HubSearchModal
         open={rechercheOuverte}
         onClose={() => setRechercheOuverte(false)}
+        requeteInitiale={requeteToutVoir}
         onViewAll={(kind, query) => {
           setRechercheOuverte(false)
           const q = encodeURIComponent(query)
-          if (kind === 'evenement')          router.push('/?mode=agenda')
+          // Le texte cherché suit aussi vers l'agenda (il se perdait).
+          if (kind === 'evenement')          router.push(`/?mode=agenda&q=${q}`)
           else if (kind === 'etablissement') router.push(`/?mode=annuaire&q=${q}`)
           else                               router.push(`/?mode=annuaire&ann=producteurs&q=${q}`)
         }}

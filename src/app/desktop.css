@@ -420,3 +420,67 @@
 @media (min-width: 1024px) {
   .pcv-radioTop { display: flex; align-items: center; margin-left: 14px; flex: 0 0 auto }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   RECHERCHE DE L'EN-TÊTE (DesktopRecherche) — maquette « fiches-et-recherche-pc »
+   §3 : le champ s'élargit à 720 px, les résultats s'ouvrent dessous, sur
+   2 colonnes, par-dessus la page légèrement assombrie.
+   ═══════════════════════════════════════════════════════════════════════ */
+@media (min-width: 1024px) {
+  .pcv-rech { position: relative; flex: none; width: clamp(140px, 15vw, 220px); height: 35px; }
+  .pcv-rech .pcv-rechChamp { width: 100%; cursor: text; }
+  .pcv-rech .pcv-rechChamp input { display: block !important; min-width: 0; }
+  .pcv-rech.ouvert .pcv-rechChamp {
+    position: absolute; right: 0; top: 0; z-index: 3;
+    width: 720px; height: 40px; margin-top: -2px;
+    border: 2px solid #2D5A3D; background: #fff; box-shadow: 0 6px 20px rgba(26,18,9,.12);
+  }
+  .pcv-rechVoile { position: fixed; left: 0; right: 0; top: 64px; bottom: 0; z-index: 59; background: rgba(26,18,9,.28); }
+  .pcv-rechPanneau {
+    position: absolute; right: 0; top: calc(100% + 12px); z-index: 3;
+    width: 720px; max-height: calc(100vh - 110px); overflow: auto;
+    border-radius: 18px; background: #fff; border: 1px solid #EFE7DA;
+    box-shadow: 0 24px 60px rgba(26,18,9,.26); color: #1A1209;
+  }
+  .pcv-rechVide { margin: 0; padding: 22px; font-size: 14px; color: #7A6A5A; }
+  .pcv-rechCols { display: grid; grid-template-columns: minmax(0, 1fr) 300px; }
+  .pcv-rechCols:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+  .pcv-rechG { padding: 14px 10px 10px; }
+  .pcv-rechD { padding: 14px 14px 10px; background: #FBF7F0; border-left: 1px solid #F0EAE0; }
+  .pcv-rechPanneau section + section { margin-top: 12px; }
+  .pcv-rechPanneau h4 {
+    margin: 0 6px 6px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #7A6A5A;
+  }
+  .pcv-rechPanneau h4 i { font-style: normal; font-weight: 700; color: #A99B89; margin-left: 4px; }
+  .pcv-rechEv { display: flex; gap: 11px; padding: 7px 6px; border-radius: 10px; color: inherit; text-decoration: none; }
+  .pcv-rechEv .th { width: 48px; height: 48px; flex: none; border-radius: 9px; overflow: hidden; background: #F0ECE6; }
+  .pcv-rechEv .th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pcv-rechEv .t { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .pcv-rechEv b { font-size: 13.5px; font-weight: 700; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .pcv-rechEv .l { font-size: 12px; color: #7A6A5A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pcv-rechEv .d { font-size: 12px; font-weight: 700; color: #2D5A3D; }
+  .pcv-rechAr { display: block; padding: 8px 6px; border-radius: 10px; color: inherit; text-decoration: none; font-size: 13.5px; font-weight: 600; }
+  .pcv-rechFi { display: block; border-radius: 12px; padding: 6px; color: inherit; text-decoration: none; }
+  .pcv-rechFi .im { position: relative; display: block; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: #EDE6DA; }
+  .pcv-rechFi .im img { position: absolute; inset: 0; }
+  .pcv-rechFi .im img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pcv-rechFi b { display: block; margin-top: 6px; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pcv-rechFi span:last-child { display: block; font-size: 11.5px; color: #7A6A5A; }
+  .pcv-rechD .g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .pcv-rechD { min-width: 0; }
+  .pcv-rechFi { min-width: 0; }
+  .pcv-rechEv.on, .pcv-rechAr.on, .pcv-rechFi.on, .pcv-rechEv:hover, .pcv-rechAr:hover, .pcv-rechFi:hover { background: #E8F2EB; }
+  .pcv-rechPanneau .tout { margin: 4px 6px 0; padding: 0; border: 0; background: none; color: #2D5A3D; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+  .pcv-rechPied {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 16px; border-top: 1px solid #F0EAE0; background: #fff;
+  }
+  .pcv-rechPied button { border: 0; background: none; padding: 0; color: #2D5A3D; font-size: 13px; font-weight: 800; cursor: pointer; }
+  .pcv-rechPied .aide { font-size: 11.5px; color: #A99B89; white-space: nowrap; }
+  .pcv-rechPied kbd { display: inline-block; min-width: 18px; padding: 1px 5px; margin: 0 1px; border: 1px solid #E8E0D4; border-radius: 5px; font: 600 10.5px var(--font-inter), sans-serif; color: #7A6A5A; text-align: center; }
+  @media (max-width: 1120px) {
+    .pcv-rech { width: 38px; }
+    .pcv-rech .pcv-rechChamp input { width: 0; }
+    .pcv-rech.ouvert .pcv-rechChamp input { width: 100%; }
+  }
+}

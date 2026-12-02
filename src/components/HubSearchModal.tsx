@@ -87,9 +87,11 @@ interface Props {
   onClose: () => void
   /** Tap "Voir tout (N)" — route vers la carte avec le filtre appliqué. */
   onViewAll?: (kind: SearchKind, query: string) => void
+  /** Le texte déjà tapé (ordinateur : « Voir tous les résultats » du menu de l'en-tête). */
+  requeteInitiale?: string
 }
 
-export default function HubSearchModal({ open, onClose, onViewAll }: Props) {
+export default function HubSearchModal({ open, onClose, onViewAll, requeteInitiale = '' }: Props) {
   /* L'assistant ne parle que de la ville qu'on regarde : le territoire
      voyage avec la question, jusqu'aux outils qui lisent la base. */
   const { territoire: terrVu } = useTerritoire()
@@ -108,12 +110,12 @@ export default function HubSearchModal({ open, onClose, onViewAll }: Props) {
   // Reset à l'ouverture + autofocus
   useEffect(() => {
     if (open) {
-      setQ('')
+      setQ(requeteInitiale)
       setResults(null)
       const t = setTimeout(() => inputRef.current?.focus(), 60)
       return () => clearTimeout(t)
     }
-  }, [open])
+  }, [open, requeteInitiale])
 
   // Le serveur seul sait si l'assistant est ouvert : pendant le rodage il ne
   // l'est que pour les admins. On ne montre pas une porte fermée.
