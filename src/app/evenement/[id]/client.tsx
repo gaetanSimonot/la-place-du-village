@@ -182,7 +182,7 @@ export default function EvenementPageClient({ id, initial, passe, liensLocaux }:
   }
 
   return (
-    <div className="relative min-h-[100dvh] bg-creme pb-28 font-inter text-texte pcv-fiche">
+    <div className="relative min-h-[100dvh] bg-creme pb-28 font-inter text-texte pcv-fiche pcv-ficheEv">
       {/* ── Hero photo + floating actions ──
           h-[220px] = même hauteur que ImageLightbox img height:220px. Avec
           h-[300px] avant, l'image laissait 80px de vide en bas (fond
@@ -195,6 +195,12 @@ export default function EvenementPageClient({ id, initial, passe, liensLocaux }:
         // que l'affiche en pleine taille arrive par-dessus.
         style={vignetteHero ? { backgroundImage: `url("${vignetteHero}")`, backgroundSize: 'cover', backgroundPosition: evt.image_position ?? '50% 50%' } : undefined}
       >
+        {/* Ordinateur (2 colonnes) : l'affiche entière posée sur un fond
+            flouté tiré de la même image. Masqué sur téléphone (pcv-only). */}
+        {(evt.image_url ?? imageDeRepli) && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={(evt.image_url ?? imageDeRepli)!} alt="" aria-hidden className="pcv-only pcv-fiche-flou" />
+        )}
         {evt.image_url ? (
           <>
             {/* h-full (et non 220px fixes) : l'image suit le bandeau quand on
@@ -586,7 +592,7 @@ function InfoCard({
           href={actionHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="shrink-0 rounded-full bg-cremeDeep px-3 py-1.5 text-[11px] font-bold text-primary no-underline"
+          className="pcv-ficheAction shrink-0 rounded-full bg-cremeDeep px-3 py-1.5 text-[11px] font-bold text-primary no-underline"
         >
           {action}
         </a>

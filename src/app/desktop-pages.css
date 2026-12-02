@@ -138,6 +138,72 @@
     padding-bottom: 40px;
   }
 
+  /* ─── Fiche événement sur 2 colonnes (maquette « fiches-et-recherche-pc ») ─
+     Gauche (480 px) : l'affiche ENTIÈRE, jamais recadrée, sur un fond flouté
+     tiré de la même image ; elle reste en place pendant qu'on lit. Droite :
+     le titre, les liens, la date, le lieu, les actions, À propos…
+     Même gabarit dans la page (1156 px) et dans la fenêtre. Pas dans la
+     colonne de la carte, trop étroite : elle garde la fiche d'une colonne. */
+  .pcv-fiche-flou { display: none !important; }
+  .pcv-ficheEv {
+    --fiche-top: 84px; --fiche-h: calc(100vh - 104px);
+    max-width: 1156px;
+    display: grid; grid-template-columns: 480px minmax(0, 1fr); align-items: start;
+    margin-top: 20px; border-radius: 24px; overflow: clip; background: #fff;
+    box-shadow: 0 2px 16px rgba(44,28,16,.06);
+  }
+  .pcv-ficheEv > * { grid-column: 2; min-width: 0; }
+  .pcv-ficheEv > *:not(.pcv-fiche-hero) { padding-left: 20px; padding-right: 20px; }
+  .pcv-ficheEv > .pcv-fiche-hero {
+    grid-column: 1; grid-row: 1 / span 40;
+    position: sticky; top: var(--fiche-top); align-self: start;
+    height: var(--fiche-h) !important; padding: 36px !important;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .pcv-ficheEv .pcv-fiche-hero .pcv-fiche-flou {
+    display: block !important; position: absolute; inset: -40px; z-index: 0;
+    width: calc(100% + 80px) !important; height: calc(100% + 80px) !important; max-height: none !important;
+    object-fit: cover !important; filter: blur(28px) brightness(.75);
+  }
+  .pcv-ficheEv .pcv-fiche-hero > img:not(.pcv-fiche-flou) {
+    position: relative; z-index: 1;
+    width: auto !important; max-width: 100%; height: auto !important; max-height: 100% !important;
+    object-fit: contain !important; border-radius: 6px; box-shadow: 0 18px 44px rgba(0,0,0,.45);
+  }
+  /* La carte de contenu ne remonte plus sur la photo : elle est à côté. */
+  .pcv-ficheEv > .pcv-fiche-hero + div { margin-top: 0 !important; border-radius: 0 !important; padding-top: 14px; }
+  /* « Itinéraire » : vert plein. */
+  .pcv-ficheEv .pcv-ficheAction { background: #2D5A3D !important; color: #fff !important; padding: 9px 16px !important; font-size: 13px !important; }
+  /* Dans la colonne de la carte : une seule colonne, comme avant. */
+  .pcv-ficheCol .pcv-ficheEv { display: block; margin: 0; border-radius: 0; box-shadow: none; }
+  .pcv-ficheCol .pcv-ficheEv > *:not(.pcv-fiche-hero) { padding-left: 0; padding-right: 0; }
+  .pcv-ficheCol .pcv-ficheEv > .pcv-fiche-hero { position: relative; top: auto; padding: 0 !important; display: block; }
+  .pcv-ficheCol .pcv-ficheEv .pcv-fiche-flou { display: none !important; }
+  .pcv-ficheCol .pcv-ficheEv .pcv-fiche-hero > img:not(.pcv-fiche-flou) { width: 100% !important; box-shadow: none; border-radius: 0; }
+
+  /* ─── La fenêtre (1120 × 780, max 92 vh) ──────────────────────────── */
+  .pcv-ficheFenFond {
+    position: fixed; inset: 0; z-index: 600; display: flex !important;
+    align-items: center; justify-content: center; padding: 20px;
+    background: rgba(26,18,9,.45); backdrop-filter: blur(4px);
+  }
+  .pcv-ficheFen {
+    width: min(1120px, 100%); height: min(780px, 92vh);
+    display: flex; flex-direction: column; outline: 0;
+    background: #fff; border-radius: 24px; overflow: hidden;
+    box-shadow: 0 30px 80px rgba(26,18,9,.34);
+  }
+  .pcv-ficheFenBarre { flex: none; height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px 0 10px; border-bottom: 1px solid #EDE8E0; }
+  .pcv-ficheFenR { display: flex; gap: 8px; }
+  .pcv-ficheFenRond { width: 38px; height: 38px; border-radius: 50%; border: 0; background: #F2EDE4; color: #1A1209; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .pcv-ficheFenRond:hover { background: #E4DCCE; }
+  .pcv-ficheFenCorps { flex: 1; min-height: 0; overflow-y: auto; }
+  .pcv-ficheFenCorps .pcv-ficheEv {
+    --fiche-top: 0px; --fiche-h: calc(min(780px, 92vh) - 58px);
+    max-width: none; margin: 0; border-radius: 0; box-shadow: none; min-height: 0 !important; padding: 0 !important;
+  }
+  .pcv-ficheFenCorps [aria-label="Retour"] { display: none !important; }
+
   /* La barre « Appeler / Itinéraire » vit dans la fiche : elle suit sa
      largeur, au lieu de barrer l'écran d'un bord à l'autre. */
   .pcv-fiche [style*="position: sticky"],

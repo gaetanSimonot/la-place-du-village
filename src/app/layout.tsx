@@ -27,6 +27,7 @@ import AuthModal from '@/components/AuthModal'
 import PhoneFrame from '@/components/PhoneFrame'
 import DesktopChrome from '@/components/desktop/DesktopChrome'
 import DesktopFooter from '@/components/desktop/DesktopFooter'
+import DesktopFicheFenetre from '@/components/desktop/DesktopFicheFenetre'
 import MaintenanceGate from '@/components/MaintenanceGate'
 import PromoSplashGate from '@/components/PromoSplashGate'
 import MenuAppuiLong from '@/components/MenuAppuiLong'
@@ -285,6 +286,8 @@ export default function RootLayout({
                         s'affichent ici par-dessus children. La home + sa carte
                         restent montées dessous → pas de remount carte. */}
                     {modal}
+                    {/* Ordinateur : les fiches événement en fenêtre (hors carte). */}
+                    <DesktopFicheFenetre />
                     <PromoSplashGate />
                     <InstallBanner />
                     <CompteurVisites />
