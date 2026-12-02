@@ -6,7 +6,11 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthModal } from '@/contexts/AuthModalContext'
 import HubSearchModal from '@/components/HubSearchModal'
+import useSWR from 'swr'
 import RadioPastille from '@/components/RadioPastille'
+import { useAdminSession } from '@/hooks/useAdminSession'
+import { sectionVisible } from '@/lib/visibilite'
+import type { PayloadRadio } from '@/lib/radio'
 import { useTerritoire } from '@/components/TerritoireProvider'
 
 /**
@@ -38,8 +42,9 @@ const ONGLETS: { label: string; href: string; vue?: string; actif: (p: string, v
   // barre de navigation qui apparaît et disparaît selon un réglage serait
   // pire que le mal. La page, elle, dit d'elle-même quand rien n'est joué.
   { label: 'Cinémas',     href: '/cinema',                actif: p => p.startsWith('/cinema') },
-  // Même raisonnement pour la radio : l'entrée est en dur, la page dit
-  // d'elle-même quand aucune émission n'est montée.
+  // La radio, elle, suit le réglage de visibilité du module (masqué →
+  // absente, admins → admins seulement) : filtrée dans le rendu, avec la
+  // même lecture que la pastille (/api/radio, `villageVisibilite`).
   { label: 'Radio',       href: '/radio',                 actif: p => p.startsWith('/radio') },
   // Le transport n'a pas d'adresse à lui : c'est un calque posé sur la carte,
   // piloté par l'état de la coquille d'accueil. Le lien y ramène, et
@@ -107,6 +112,20 @@ function useVue(): string {
   return vue
 }
 
+/**
+ * Le lien Radio se montre-t-il ? Même source que la pastille (RadioPastille) :
+ * `/api/radio` — même clé SWR, donc une seule lecture — et la même règle
+ * (`sectionVisible`). Tant que la réponse n'est pas là : masqué, comme la
+ * pastille ; le défaut d'un module est `admin`, jamais `tous`.
+ */
+function useRadioVisible(): boolean {
+  const { territoire, pret } = useTerritoire()
+  const q = territoire?.slug ? `?territoire=${encodeURIComponent(territoire.slug)}` : ''
+  const isAdmin = useAdminSession()
+  const { data } = useSWR<PayloadRadio>(pret ? `/api/radio${q}` : null, (u: string) => fetch(u).then(r => r.json()), { revalidateOnFocus: false })
+  return !!data && sectionVisible(data.villageVisibilite, isAdmin)
+}
+
 export default function DesktopChrome() {
   const pathname = usePathname() ?? '/'
   const searchParams = useSearchParams()
@@ -115,6 +134,7 @@ export default function DesktopChrome() {
   const { openAuthModal } = useAuthModal()
   const zone = useZone()
   const vue = useVue()
+  const radioVisible = useRadioVisible()
 
   const [plusOuvert, setPlusOuvert] = useState(false)
   const [rechercheOuverte, setRechercheOuverte] = useState(false)
@@ -161,7 +181,7 @@ export default function DesktopChrome() {
           <div className="pcv-radioTop"><RadioPastille /></div>
 
           <nav className="pcv-nav">
-            {ONGLETS.map(o => (
+            {ONGLETS.filter(o => o.href !== '/radio' || radioVisible).map(o => (
               <Link
                 key={o.label}
                 href={o.href}
