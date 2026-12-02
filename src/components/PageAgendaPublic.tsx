@@ -27,8 +27,13 @@ import type { GroupeLiens, Lien, Onglet, SourcePage } from '@/lib/agendaPublic'
  * serveur : tout est dans le HTML que lit Google.
  */
 export default function PageAgendaPublic({ titre, resume, evenements, total, source, vide, ariane = [], onglets = [], titreListe, liens = [], filtreCommune,
-  titreH1, arianeIci, vitrine, programme, paramsCarte, heros, chapo, ordinateur }: {
+  titreH1, arianeIci, vitrine, programme, paramsCarte, heros, chapo, ordinateur, garderDefilement }: {
   titre: string
+  /**
+   * Choisir un type ou une commune ne ramène pas en haut de page : seule la
+   * liste du programme change (Noël, où les filtres sont en bas de page).
+   */
+  garderDefilement?: boolean
   /** À côté du titre (Noël : le bandeau des chiffres). Sous le titre sur téléphone. */
   heros?: React.ReactNode
   /** Une phrase d'intro sous le résumé, sur ordinateur seulement. */
@@ -133,8 +138,8 @@ export default function PageAgendaPublic({ titre, resume, evenements, total, sou
 
         {/* Les types, en haut, comme les filtres de l'agenda — mais chacun est
             une page (« Ateliers à Ganges »), donc un vrai lien pour Google. */}
-        {onglets.length > 1 && <div className="pap-types">{ordinateur && <span className="pap-lbl">Type</span>}<OngletsPages onglets={onglets} /></div>}
-        {filtreCommune && filtreCommune.communes.length > 1 && <div className="pap-com">{ordinateur && <span className="pap-lbl">Commune</span>}<FiltreCommune {...filtreCommune} /></div>}
+        {onglets.length > 1 && <div className="pap-types">{ordinateur && <span className="pap-lbl">Type</span>}<OngletsPages onglets={onglets} garderDefilement={garderDefilement} /></div>}
+        {filtreCommune && filtreCommune.communes.length > 1 && <div className="pap-com">{ordinateur && <span className="pap-lbl">Commune</span>}<FiltreCommune {...filtreCommune} garderDefilement={garderDefilement} /></div>}
         </div>
 
         <div className="pap-main px-3 pt-4">
@@ -181,7 +186,7 @@ export default function PageAgendaPublic({ titre, resume, evenements, total, sou
       </div>
 
       <BottomNavBar activeTab="carte" />
-      <AttentePages squelette={<SqueletteAgendaPublic />} page={titre} />
+      <AttentePages squelette={<SqueletteAgendaPublic />} page={titre} sautMemePage={garderDefilement} />
     </main>
   )
 }

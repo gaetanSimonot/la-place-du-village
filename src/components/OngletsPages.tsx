@@ -20,7 +20,12 @@ import type { Onglet } from '@/lib/agendaPublic'
  * adresse inconnue) n'est plus un vrai 404 pour Google.
  */
 const VERS_PAGE_ENTREE = /^\/(que-faire|agenda|ce-week-end)\//
-export function AttentePages({ squelette, page }: { squelette: React.ReactNode; page: string }) {
+export function AttentePages({ squelette, page, sautMemePage = false }: {
+  squelette: React.ReactNode
+  page: string
+  /** Même adresse, autre filtre (Noël) : pas d'écran d'attente plein écran, la page reste en place. */
+  sautMemePage?: boolean
+}) {
   const pathname = usePathname()
   const [attente, setAttente] = useState(false)
   // `page` change aussi quand seul ?type= change (page de Noël) : le chemin, non.
@@ -30,13 +35,14 @@ export function AttentePages({ squelette, page }: { squelette: React.ReactNode; 
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
       const a = e.target instanceof Element ? e.target.closest('a') : null
       const href = a?.getAttribute('href') ?? ''
+      if (sautMemePage && href.split('?')[0] === window.location.pathname) return
       if (VERS_PAGE_ENTREE.test(href) && href !== window.location.pathname + window.location.search) setAttente(true)
     }
     // En capture : le lien de Next annule le clic (navigation douce) avant
     // qu'il ne remonte au document, on le voit donc à la descente.
     document.addEventListener('click', onClick, true)
     return () => document.removeEventListener('click', onClick, true)
-  }, [])
+  }, [sautMemePage])
   // Filet : jamais bloqué derrière l'attente si la page n'arrive pas.
   useEffect(() => {
     if (!attente) return
@@ -47,7 +53,11 @@ export function AttentePages({ squelette, page }: { squelette: React.ReactNode; 
   return <div style={{ position: 'fixed', inset: 0, zIndex: 60, overflow: 'hidden' }}>{squelette}</div>
 }
 
-export default function OngletsPages({ onglets }: { onglets: Onglet[] }) {
+export default function OngletsPages({ onglets, garderDefilement = false }: {
+  onglets: Onglet[]
+  /** Ne pas remonter en haut de page (Noël : seule la liste change). */
+  garderDefilement?: boolean
+}) {
   const pathname = usePathname()
   const [vise, setVise] = useState<string | null>(null)
   // La page visée est arrivée (ou on est revenu) : l'état vient d'elle. La
@@ -63,6 +73,7 @@ export default function OngletsPages({ onglets }: { onglets: Onglet[] }) {
           <Link
             key={o.href}
             href={o.href}
+            scroll={!garderDefilement}
             onClick={() => setVise(o.href)}
             aria-current={o.actif ? 'page' : undefined}
             style={{
@@ -91,10 +102,12 @@ export default function OngletsPages({ onglets }: { onglets: Onglet[] }) {
  * qui ouvre la liste native du téléphone — la plus pratique pour une
  * centaine de noms. Les plus fournies d'abord, avec leur nombre de rendez-vous.
  */
-export function FiltreCommune({ communes, actuelle, toutes }: {
+export function FiltreCommune({ communes, actuelle, toutes, garderDefilement = false }: {
   communes: { slug: string; nom: string; n: number; href: string }[]
   actuelle: { slug: string; nom: string } | null
   toutes: { href: string; n: number }
+  /** Ne pas remonter en haut de page (Noël : seule la liste change). */
+  garderDefilement?: boolean
 }) {
   const router = useRouter()
   const [enCours, setEnCours] = useState(false)
@@ -122,7 +135,7 @@ export function FiltreCommune({ communes, actuelle, toutes }: {
           onChange={e => {
             const v = e.target.value
             const cible = v ? communes.find(c => c.slug === v)?.href : toutes.href
-            if (cible) { setEnCours(true); router.push(cible) }
+            if (cible) { setEnCours(true); router.push(cible, { scroll: !garderDefilement }) }
           }}
           style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer', width: '100%', fontSize: 16 }}
         >

@@ -184,28 +184,33 @@ export default async function Noel({ params, searchParams }: Props) {
   if (!p) notFound()
   const n = p.evenements.length
   const { communes, communeNom, toutesCommunes, ...nav } = p.nav
-  // La vitrine n'a de sens que sur la page entière : un filtre (type,
-  // commune) remonte la liste en haut, comme avant.
+  /*
+   * Un filtre (type, commune) ne change QUE « Tout le programme » : le haut
+   * de page (titre, chiffres, immanquables, rangées) reste celui de la page
+   * entière, calculé sur tous les rendez-vous. Avant, filtrer faisait
+   * disparaître tout ça et la page changeait de mise en page sous les yeux.
+   */
   const filtre = !!p.type || !!p.communeSlug
-  const v = !filtre && n > 0 ? vitrineDe(p.evenements) : null
+  const tous = filtre ? await evenementsDeNoel(p.t.slug) : p.evenements
+  const v = tous.length > 0 ? vitrineDe(tous) : null
   const ou = dansLeTerritoire(p.t)
   // « dans les Cévennes » → « dans les <em>Cévennes</em> » : le nom en couleur.
   const [avant, nom] = ou.endsWith(p.t.nom) ? [ou.slice(0, -p.t.nom.length), p.t.nom] : [ou + ' ', '']
+  const sousTitreProgramme = `${n} événement${n > 1 ? 's' : ''}${filtre ? [p.type ? ` · ${p.type.nom.toLowerCase()}` : '', communeNom ? ` · ${communeNom}` : ''].join('') : ''}, du plus proche au plus lointain`
   return (
     <PageAgendaPublic
       titre={titreDe(p.t, p.type, p.nav.communeNom)}
-      titreH1={filtre ? undefined : (
-        <>Que faire à Noël<br />{avant}{nom && <em style={{ fontStyle: 'normal', color: '#C84B2F' }}>{nom}</em>} ?</>
-      )}
+      titreH1={<>Que faire à Noël<br />{avant}{nom && <em style={{ fontStyle: 'normal', color: '#C84B2F' }}>{nom}</em>} ?</>}
       arianeIci="Noël"
-      resume={{ n, suite: p.type ? 'à venir' : suiteDuResume(n, nav.onglets) }}
+      resume={{ n: tous.length, suite: suiteDuResume(tous.length, nav.onglets.map(o => ({ ...o, actif: false }))) }}
       ordinateur
       heros={v ? (
-        <NoelBandeau chiffres={v.chiffres} hrefCarte="/?mode=agenda&noel=1" titre={titreDe(p.t, p.type, p.nav.communeNom)} />
+        <NoelBandeau chiffres={v.chiffres} hrefCarte="/?mode=agenda&noel=1" titre={titreDe(p.t, null, null)} />
       ) : undefined}
-      chapo={v ? chapoDe(p.evenements, ou) : undefined}
+      chapo={v ? chapoDe(tous, ou) : undefined}
       vitrine={v ? <NoelVitrine immanquables={v.immanquables} rangees={v.rangees} /> : undefined}
-      programme={v ? { titre: 'Tout le programme', sousTitre: `${n} événement${n > 1 ? 's' : ''}, du plus proche au plus lointain` } : undefined}
+      programme={{ titre: 'Tout le programme', sousTitre: sousTitreProgramme }}
+      garderDefilement
       paramsCarte="noel=1"
       evenements={p.evenements.slice(0, PAR_PAGE)}
       total={n}
