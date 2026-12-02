@@ -1928,13 +1928,18 @@ export default function HomePage() {
 
   /** Fiche ouverte en fenêtre par-dessus la carte (bureau seulement). */
   const [eventModalId, setEventModalId] = useState<string | null>(null)
+  // Fermer la fiche de la colonne (ordinateur) : retour à la liste, sans sélection.
+  const fermerFicheCarte = useCallback(() => { setEventModalId(null); setSelectedId(null) }, [])
 
   const openEvent = useCallback((id: string) => {
     // Sur bureau, la fiche s'ouvre par-dessus : on ne quitte pas la carte,
     // donc il n'y a ni cadrage, ni filtres, ni position de liste à restaurer
     // au retour. Sur mobile, on change de page comme avant.
-    if (typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches) {
+    // La fiche s'ouvre dans la colonne de gauche, et la carte met le lieu en
+    // évidence (sélection : épingle agrandie, bulle « Lieu · Commune »).
+    if (ecranBureau()) {
       setEventModalId(id)
+      setSelectedId(id)
       return
     }
     saveNavForEvent(id)
@@ -2909,8 +2914,13 @@ export default function HomePage() {
 
       {/* Fiche événement en fenêtre — bureau seulement (openEvent ne la pose
           qu'au-dessus de 1024 px). */}
-      {eventModalId && (
-        <DesktopEventModal id={eventModalId} onClose={() => setEventModalId(null)} />
+      {eventModalId && navTab === 'carte' && (
+        <DesktopEventModal
+          id={eventModalId}
+          onClose={fermerFicheCarte}
+          href={(() => { const e = evenementsConnusRef.current.find(x => x.id === eventModalId); return e ? lienEvenement(e) : undefined })()}
+          retour={`${evenements.length} événement${evenements.length > 1 ? 's' : ''}`}
+        />
       )}
 
       {/* Favoris — panneau inline au-dessus de la carte */}
