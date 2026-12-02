@@ -48,7 +48,7 @@ function jourLocal(): string {
 /** Une seule fois par session : ensuite le cache SWR est plein. */
 let dejaFait = false
 
-export default function ChargementGroupe({ children }: { children: React.ReactNode }) {
+export default function ChargementGroupe({ children, className }: { children: React.ReactNode; className?: string }) {
   const [premiereFois] = useState(() => !dejaFait && memoireVillageVide)
   const [monte, setMonte] = useState(!premiereFois)
   const { cache, mutate } = useSWRConfig()
@@ -101,7 +101,7 @@ export default function ChargementGroupe({ children }: { children: React.ReactNo
 
   return (
     <SWRConfig value={{ use: [suivi] }}>
-      {monte && <div className={premiereFois ? 'lpv-apparition' : undefined}>{children}</div>}
+      {monte && <div className={[premiereFois ? 'lpv-apparition' : '', className ?? ''].filter(Boolean).join(' ') || undefined}>{children}</div>}
     </SWRConfig>
   )
 }

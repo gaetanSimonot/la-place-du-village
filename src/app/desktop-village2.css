@@ -188,3 +188,251 @@
   .pcv-sbPromo > * { margin-left: 0 !important; margin-right: 0 !important; }
   .pcv-sbPromo { margin: 0; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ACCUEIL — refonte ordinateur (DESIGN/handoff-pc-noel-accueil,
+   maquette « accueil-pc-refonte »). Tout est sous `.pcv-vq` (racine de
+   VillageView) et au-dessus de 1024 px, sauf les enveloppes ci-dessous,
+   transparentes sur téléphone.
+   Une seule colonne de 1156 px ; les blocs (héros, sections bureau,
+   rubriques du Village) y sont frères et se rangent par `order`.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* Les enveloppes n'existent pas pour la mise en page du téléphone. */
+.pcv-vs, .pcv-filW, .pcv-filPost { display: contents; }
+
+@media (min-width: 1024px) {
+
+  /* Les flèches ‹ › n'ont cours que sur l'accueil refondu. */
+  .pcv-fleches { display: none !important; }
+  .pcv-vq .pcv-fleches { display: flex !important; align-items: center; gap: 8px; flex: none; }
+  .pcv-vq .pcv-fl {
+    width: 36px; height: 36px; border-radius: 50%; padding: 0;
+    border: 1px solid #E8E0D4; background: #fff; color: #1A1209;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: border-color .15s, color .15s;
+  }
+  .pcv-vq .pcv-fl:hover { border-color: #2D5A3D; color: #2D5A3D; }
+
+  /* ─── La colonne unique et l'ordre des blocs ──────────────────────── */
+  .pcv-vq .pcv-villageGrid {
+    display: block; max-width: none;
+    width: min(1156px, calc(100% - 48px)); margin: 0 auto; padding: 24px 0 80px;
+  }
+  .pcv-vq .pcv-villageMain {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px; align-items: start;
+  }
+  .pcv-vq .pcv-villageMain > *, .pcv-vq .pcv-vs, .pcv-vq .pcv-vqSec { grid-column: 1 / -1; min-width: 0; }
+  .pcv-vq .pcv-vqSecs, .pcv-vq .pcv-vqGroupe { display: contents; }
+  .pcv-vq .pcv-vs { display: block; margin-top: 64px; }
+  .pcv-vq .pcv-vs:empty,
+  .pcv-vq .pcv-o-aujourdhui, .pcv-vq .pcv-o-rubriques, .pcv-vq .pcv-o-abonnement { display: none; }
+  .pcv-vq .pcv-vqSec { margin-top: 64px; }
+
+  .pcv-vq .pcv-vqHaut      { order: 0; }
+  .pcv-vq .pcv-topPhoto    { order: 1; }
+  .pcv-vq .pcv-o-quefaire  { order: 10; }
+  .pcv-vq .pcv-o-une       { order: 20; }
+  .pcv-vq .pcv-o-semaine   { order: 30; }
+  /* Cinéma et théâtre côte à côte ; seul, l'un prend toute la largeur. */
+  .pcv-vq .pcv-o-cinema    { order: 40; grid-column: 1; }
+  .pcv-vq .pcv-o-theatre   { order: 41; grid-column: 2; }
+  .pcv-vq .pcv-vqGroupe:not(:has(> .pcv-o-theatre:not(:empty))) > .pcv-o-cinema,
+  .pcv-vq .pcv-vqGroupe:not(:has(> .pcv-o-cinema:not(:empty))) > .pcv-o-theatre { grid-column: 1 / -1; }
+  .pcv-vq .pcv-o-bois      { order: 45; }
+  .pcv-vq .pcv-o-radio     { order: 46; }
+  .pcv-vq .pcv-o-partenaires { order: 50; }
+  .pcv-vq .pcv-o-annonces  { order: 60; }
+  .pcv-vq .pcv-o-fil       { order: 70; margin-top: 0; }
+
+  /* ─── En-têtes de section ─────────────────────────────────────────── */
+  .pcv-vq .pcv-vqSh,
+  .pcv-vq .pcv-vs > .pcv-bh {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 20px;
+    margin: 0 0 18px; padding: 0 !important; border-bottom: 0;
+  }
+  .pcv-vq .pcv-vqSh h2, .pcv-vq .pcv-vs > .pcv-bh h2 { margin: 0; padding: 2px 0; line-height: 1.15; }
+  .pcv-vq .pcv-vqSh p, .pcv-vq .pcv-vs > .pcv-bh .pcv-sub { margin: 5px 0 0; font-size: 13.5px; color: #6B5E4E; font-weight: 400; }
+  .pcv-vq .pcv-vqShR { display: flex; align-items: center; gap: 8px; flex: none; }
+  .pcv-vq .pcv-vqAll,
+  .pcv-vq .pcv-vs > .pcv-bh .pcv-more {
+    display: flex; align-items: center; gap: 5px; margin-right: 6px; white-space: nowrap;
+    font-size: 13.5px; font-weight: 700; color: #2D5A3D !important; text-decoration: none;
+  }
+  .pcv-vq .pcv-vs > .pcv-bh .pcv-more { margin-left: auto; }
+  /* Les rubriques partagées avec le téléphone : sans gouttières propres. */
+  .pcv-vq .pcv-vs > .px-4 { padding-left: 0; padding-right: 0; }
+  .pcv-vq .pcv-vs > p { margin-top: 10px !important; font-size: 12.5px !important; }
+
+  /* ─── 1. Héros ────────────────────────────────────────────────────── */
+  .pcv-vqHero { position: relative; border-radius: 24px; overflow: hidden; min-height: 340px; display: flex; align-items: center; }
+  .pcv-vqHeroPh { position: absolute; inset: 0; }
+  .pcv-vqHeroPh img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
+  .pcv-vqHeroPh::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(253,250,245,.97) 0%, rgba(253,250,245,.9) 38%, rgba(253,250,245,.35) 64%, rgba(253,250,245,0) 100%);
+  }
+  .pcv-vqHeroIn { position: relative; z-index: 1; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 40px; padding: 44px 48px 76px; }
+  .pcv-vqHeroT { max-width: 560px; }
+  .pcv-vqHeroT .pcv-sur { display: block; font-family: var(--font-caveat), cursive; font-size: 26px; color: #2D5A3D; transform: rotate(-1.2deg); transform-origin: left; }
+  .pcv-vq .pcv-vqHeroT h1 {
+    margin: 6px 0 0; font-family: var(--font-jakarta), sans-serif; font-weight: 800;
+    font-size: 44px !important; line-height: 1.06; letter-spacing: -.03em; color: #1A1209;
+  }
+  .pcv-vqHeroT p { margin: 14px 0 0; font-size: 16px; line-height: 1.58; color: #3E332A; max-width: 46ch; }
+  .pcv-vqAutour {
+    flex: none; width: 250px; border-radius: 20px; padding: 18px 20px;
+    background: rgba(255,255,255,.88); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,.9); box-shadow: 0 12px 30px rgba(26,18,9,.18);
+    color: #1A1209; text-decoration: none;
+  }
+  .pcv-vqAutour .k { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #6B5E4E; }
+  .pcv-vqAutour b { display: block; margin-top: 10px; font-family: var(--font-jakarta), sans-serif; font-size: 46px; font-weight: 600; line-height: 1; color: #2D5A3D; }
+  .pcv-vqAutour .s { display: block; margin-top: 4px; font-size: 14px; font-weight: 600; }
+  .pcv-vqAutour .cta { margin-top: 16px; display: flex; align-items: center; justify-content: center; gap: 7px; height: 42px; border-radius: 12px; background: #2D5A3D; color: #fff; font-size: 13.5px; font-weight: 800; transition: background .15s; }
+  .pcv-vqAutour:hover .cta { background: #244A32; }
+
+  /* ─── 2. Les 4 portes, qui chevauchent le bas du bandeau ───────────── */
+  .pcv-vqPortes { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: -48px 32px 0; }
+  .pcv-vqPorte {
+    display: flex; flex-direction: column; border-radius: 18px; background: #fff; padding: 18px;
+    border: 1px solid #F0EAE0; box-shadow: 0 8px 24px rgba(44,28,16,.10);
+    color: #1A1209; text-decoration: none; transition: transform .15s, box-shadow .15s;
+  }
+  .pcv-vqPorte:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(44,28,16,.14); }
+  .pcv-vqPorte .ic { width: 38px; height: 38px; border-radius: 11px; background: #E8F2EB; color: #2D5A3D; display: flex; align-items: center; justify-content: center; }
+  .pcv-vqPorte .t b { display: block; margin-top: 12px; font-family: var(--font-jakarta), sans-serif; font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
+  .pcv-vqPorte .t span { display: block; margin-top: 5px; font-size: 12.5px; line-height: 1.45; color: #6B5E4E; }
+  .pcv-vqPorte .n { margin-top: auto; padding-top: 12px; min-height: 27px; display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 800; color: #2D5A3D; }
+
+  /* ─── 3. Que faire ? ──────────────────────────────────────────────── */
+  .pcv-vqGuides { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .pcv-vqGuide { position: relative; height: 230px; border-radius: 20px; overflow: hidden; background: #2A2118; color: #fff; text-decoration: none; box-shadow: 0 8px 24px rgba(44,28,16,.14); }
+  .pcv-vqGuide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .35s; }
+  .pcv-vqGuide:hover img { transform: scale(1.04); }
+  .pcv-vqGuide::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16,10,4,.05) 20%, rgba(16,10,4,.55) 55%, rgba(16,10,4,.9) 100%); }
+  .pcv-vqGuide .in { position: absolute; left: 20px; right: 64px; bottom: 18px; z-index: 1; }
+  .pcv-vqGuide .tag { display: inline-block; border-radius: 999px; padding: 4px 10px; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #fff; }
+  .pcv-vqGuide b { display: block; margin-top: 9px; font-family: var(--font-jakarta), sans-serif; font-size: 20px; font-weight: 600; line-height: 1.2; }
+  .pcv-vqGuide .m { display: block; margin-top: 6px; font-size: 13px; opacity: .92; }
+  .pcv-vqGuide .m strong { font-weight: 800; }
+  .pcv-vqGuide .go { position: absolute; right: 16px; bottom: 18px; z-index: 1; width: 38px; height: 38px; border-radius: 50%; background: #fff; color: #1A1209; display: flex; align-items: center; justify-content: center; }
+  .pcv-vqPar { display: flex; align-items: center; gap: 14px; margin-top: 16px; }
+  .pcv-vqPar .lbl { flex: none; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #6B5E4E; }
+  .pcv-vqChips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pcv-vqChips a { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px; border-radius: 999px; background: #fff; border: 1px solid #E6DCC8; font-size: 13px; font-weight: 600; color: #1A1209; text-decoration: none; }
+  .pcv-vqChips a:hover { border-color: #2D5A3D; }
+  .pcv-vqChips span { font-weight: 500; color: #6B5E4E; }
+
+  /* ─── 4–5. Grilles 3 + 1 : À la une, l'agenda de la semaine ────────── */
+  .pcv-vqG4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+  .pcv-vqEv { display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: #fff; border: 1px solid #F0EAE0; box-shadow: 0 2px 10px rgba(44,28,16,.06); color: #1A1209; text-decoration: none; transition: box-shadow .15s, transform .15s; }
+  .pcv-vqEv:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(44,28,16,.12); }
+  .pcv-vqEv .im { position: relative; display: block; aspect-ratio: 16 / 10; background: #F0ECE6; overflow: hidden; }
+  .pcv-vqEv .im img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pcv-vqEv .hb { position: absolute; z-index: 1; left: 10px; top: 10px; border-radius: 7px; background: #1A1209; color: #fff; padding: 3px 8px; font-size: 12px; font-weight: 800; }
+  .pcv-vqEv .b { display: flex; flex-direction: column; flex: 1; padding: 12px 14px 14px; }
+  .pcv-vqEv .k { font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  .pcv-vqEv b { margin-top: 5px; font-family: var(--font-jakarta), sans-serif; font-size: 15.5px; font-weight: 700; line-height: 1.28; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .pcv-vqEv .ss { margin-top: 4px; font-size: 12.5px; color: #6B5E4E; }
+  .pcv-vqEv .lo { margin-top: auto; padding-top: 10px; display: flex; align-items: center; gap: 4px; font-size: 12px; color: #6B5E4E; border-top: 1px solid #F0EAE0; }
+  .pcv-vqEv .b > :nth-last-child(2) { margin-bottom: 12px; }
+  .pcv-vqBox { border-radius: 16px; background: #fff; border: 1px solid #F0EAE0; box-shadow: 0 2px 10px rgba(44,28,16,.06); padding: 16px; display: flex; flex-direction: column; }
+  .pcv-vqBoxH { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .pcv-vqBoxH b, .pcv-vqBox .h { font-family: var(--font-jakarta), sans-serif; font-size: 15px; font-weight: 800; color: #1A1209; }
+  .pcv-vqBoxH a { display: flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 700; color: #2D5A3D; text-decoration: none; }
+  .pcv-vqLi { display: flex; align-items: center; gap: 11px; padding: 9px 0; border-top: 1px solid #F0EAE0; color: #1A1209; text-decoration: none; }
+  .pcv-vqBoxH + .pcv-vqLi { border-top: 0; }
+  .pcv-vqLi .th { width: 46px; height: 46px; flex: none; border-radius: 11px; overflow: hidden; background: #F0ECE6; }
+  .pcv-vqLi .th img { width: 100%; height: 100%; object-fit: cover; }
+  .pcv-vqLi .t { min-width: 0; }
+  .pcv-vqLi b { display: block; font-size: 13.5px; font-weight: 800; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pcv-vqLi .t span { display: block; margin-top: 2px; font-size: 12px; color: #6B5E4E; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pcv-vqBoxF { margin-top: auto; padding-top: 12px; display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 800; color: #C84B2F; text-decoration: none; }
+  .pcv-vqBig { border-radius: 16px; background: #2D5A3D; color: #fff; padding: 22px; display: flex; flex-direction: column; justify-content: flex-end; text-decoration: none; box-shadow: 0 10px 26px rgba(31,74,48,.22); }
+  .pcv-vqBig .n { font-family: var(--font-jakarta), sans-serif; font-size: 56px; font-weight: 600; line-height: 1; }
+  .pcv-vqBig .l { margin-top: 6px; font-size: 15px; font-weight: 600; color: rgba(255,255,255,.88); }
+  .pcv-vqBig .cta { margin-top: 20px; display: flex; align-items: center; justify-content: center; gap: 6px; height: 42px; border-radius: 12px; background: #fff; color: #2D5A3D; font-size: 13.5px; font-weight: 800; }
+  .pcv-vqPills { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 16px; }
+  .pcv-vqPill { height: 34px; padding: 0 14px; border-radius: 999px; background: #fff; border: 1px solid #E6DCC8; font-size: 13px; font-weight: 700; color: #1A1209; cursor: pointer; }
+  .pcv-vqPill:hover { border-color: #C9BCA6; }
+  .pcv-vqPill.on { background: #2D5A3D; border-color: #2D5A3D; color: #fff; }
+
+  /* ─── Rails : une ligne, flèches, ni masque ni carte coupée ────────── */
+  .pcv-vqRail,
+  .pcv-vq .pcv-cinePiste, .pcv-vq .pcv-railTh, .pcv-vq .pcv-railAn {
+    display: grid !important; grid-auto-flow: column; gap: 14px !important;
+    overflow-x: auto !important; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+    scrollbar-width: none; padding: 4px 0 10px !important; width: auto !important;
+    animation: none !important; transform: none !important;
+  }
+  .pcv-vqRail::-webkit-scrollbar,
+  .pcv-vq .pcv-cinePiste::-webkit-scrollbar, .pcv-vq .pcv-railTh::-webkit-scrollbar, .pcv-vq .pcv-railAn::-webkit-scrollbar { display: none; }
+  .pcv-vqRail > *, .pcv-vq .pcv-cinePiste > *, .pcv-vq .pcv-railTh > *, .pcv-vq .pcv-railAn > * { scroll-snap-align: start; width: auto !important; }
+  .pcv-vq .pcv-cineCarrousel { overflow: visible; mask-image: none; -webkit-mask-image: none; }
+  .pcv-vq .pcv-cinePiste .pcv-cineDup, .pcv-vq .lpv-defileDup { display: none !important; }
+  /* desktop-cinema.css fixe l'affiche à 168 px : ici, c'est la colonne qui décide. */
+  .pcv-vq .pcv-cinePiste > .pcv-cineAff { width: auto !important; }
+  /* Cinéma, théâtre : 4 affiches visibles chacun. */
+  .pcv-vq .pcv-cinePiste, .pcv-vq .pcv-railTh { grid-auto-columns: calc((100% - 3 * 14px) / 4); }
+  .pcv-vq .pcv-cinePiste img, .pcv-vq .pcv-railTh img { transition: transform .3s; }
+  .pcv-vq .pcv-cinePiste a:hover img, .pcv-vq .pcv-railTh a:hover img { transform: scale(1.04); }
+  /* Partenaires : 6 ; annonces : 7 (images carrées, hauteurs égales). */
+  .pcv-vqR6 { grid-auto-columns: calc((100% - 5 * 14px) / 6); }
+  .pcv-vq .pcv-railAn { grid-auto-columns: calc((100% - 6 * 14px) / 7); align-items: stretch; }
+  .pcv-vqPa { display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: #fff; border: 1px solid #F0EAE0; box-shadow: 0 2px 10px rgba(44,28,16,.06); color: #1A1209; text-decoration: none; transition: transform .15s, box-shadow .15s; }
+  .pcv-vqPa:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(44,28,16,.12); }
+  .pcv-vqPa .im { display: block; height: 110px; background: #F5F1EA; overflow: hidden; }
+  .pcv-vqPa .im img { width: 100%; height: 100%; object-fit: cover; }
+  .pcv-vqPa .b { padding: 11px 12px 13px; }
+  .pcv-vqPa b { display: block; font-size: 14px; font-weight: 800; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pcv-vqPa .mt { display: block; margin-top: 3px; font-size: 12px; color: #6B5E4E; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pcv-vqPa .cm { display: flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 11.5px; color: #8A7B6B; }
+
+  /* ─── Le fil du territoire et sa colonne collante ──────────────────── */
+  .pcv-vq .pcv-filW {
+    display: grid; grid-template-columns: minmax(0, 1fr) 340px; column-gap: 36px; align-items: start;
+    margin-top: 72px; padding-top: 44px; border-top: 1px solid #EAE1D2;
+  }
+  .pcv-vq .pcv-filH { grid-column: 1 / -1; padding: 0 !important; margin-bottom: 18px; }
+  .pcv-vq .pcv-filCorps { grid-column: 1; padding: 0; min-width: 0; }
+  .pcv-vq .pcv-filCorps img { max-height: 460px; }
+  .pcv-vq .pcv-filCache { display: none; }
+  .pcv-vq .pcv-filPlus {
+    height: 46px; border-radius: 14px; border: 1px solid #E6DCC8; background: #fff;
+    font-size: 14px; font-weight: 800; color: #2D5A3D; cursor: pointer;
+  }
+  .pcv-vq .pcv-filPlus:hover { border-color: #2D5A3D; }
+  .pcv-vqSide {
+    grid-column: 2; grid-row: 2; position: sticky; top: 20px;
+    display: flex !important; flex-direction: column; gap: 14px;
+    max-height: calc(100vh - 40px); overflow: auto; scrollbar-width: thin;
+  }
+  .pcv-vqSide > * { flex: none; }
+  .pcv-vqHf { display: flex; gap: 12px; align-items: stretch; padding: 10px 0; border-top: 1px solid #F0EAE0; color: #1A1209; text-decoration: none; }
+  .pcv-vqBoxH + .pcv-vqHf { border-top: 0; padding-top: 2px; }
+  .pcv-vqHf .im { width: 84px; height: 84px; flex: none; border-radius: 12px; overflow: hidden; }
+  .pcv-vqHf .im img { width: 100%; height: 100%; object-fit: cover; }
+  .pcv-vqHf .t { min-width: 0; }
+  .pcv-vqHf .tag { display: inline-block; border-radius: 999px; background: #C4622D; color: #fff; padding: 3px 8px; font-size: 9.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .pcv-vqHf b { display: block; margin-top: 6px; font-size: 14px; font-weight: 800; line-height: 1.25; }
+  .pcv-vqHf b + span { display: block; margin-top: 3px; font-size: 12px; color: #6B5E4E; line-height: 1.35; }
+  .pcv-vqBox > p { margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: #6B5E4E; }
+  .pcv-vqBox > p strong { color: #1A1209; }
+  .pcv-vqNews form { display: flex; gap: 8px; margin-top: 12px; }
+  .pcv-vqNews input { flex: 1; min-width: 0; height: 40px; border: 1px solid #E6DCC8; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 14px; background: #FDFAF5; color: #1A1209; outline: 0; }
+  .pcv-vqNews input:focus { border-color: #C9BCA6; background: #fff; box-shadow: 0 0 0 3px rgba(45,90,61,.07); }
+  .pcv-vqNews button { height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: #2D5A3D; color: #fff; font-size: 13px; font-weight: 800; cursor: pointer; }
+  .pcv-vqNews input:disabled, .pcv-vqNews button:disabled { opacity: .55; cursor: default; }
+  .pcv-vqBtn { align-self: flex-start; margin-top: 12px; display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: 10px; background: #2D5A3D; color: #fff; font-size: 13px; font-weight: 800; text-decoration: none; }
+  .pcv-vqBtn:hover { background: #1F4029; }
+  /* L'encart « Promotions illimitées » sous « Vous tenez un commerce ? ». */
+  .pcv-vqSide .pcv-sbPromo { margin-top: 14px; }
+  .pcv-vqSide .pcv-sbPromo > div { padding: 0 !important; }
+
+  @media (max-width: 1180px) {
+    .pcv-vq .pcv-vqHeroT h1 { font-size: 38px !important; }
+    .pcv-vq .pcv-filW { grid-template-columns: minmax(0, 1fr) 300px; }
+  }
+}

@@ -1,5 +1,5 @@
 'use client'
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { lienEvenement } from '@/lib/lienEvenement'
 import { parseOrdre, lireOrdreEnCache, garderOrdreEnCache, type SectionVillage } from '@/lib/villageOrdre'
 import { lireConfigsClient } from '@/lib/configClient'
@@ -79,7 +79,8 @@ export default function VillageView({ onOpenProfil, onOpenSplash, onOpenAgendaTo
   const racineRef = useRef<HTMLDivElement>(null)
   const theme = useThemeSaisonnier()
   const fondTheme = theme ? FOND_VILLAGE_THEME[theme] : undefined
-  useTitresVivants(racineRef)
+  // Aussi sur ordinateur (maquette « accueil-pc-refonte », `lpv-titre-pc`).
+  useTitresVivants(racineRef, { ordinateur: true })
 
   /* L'ordre des sections, réglé en admin. On démarre avec le dernier connu
      de ce téléphone (sinon les sections se réarrangeaient à l'ouverture) ;
@@ -122,13 +123,30 @@ export default function VillageView({ onOpenProfil, onOpenSplash, onOpenAgendaTo
     ) : null,
     // Nos rubriques — les 4 raccourcis ; sur bureau, les portes du héros.
     rubriques: <div className="pcv-hide"><Tiles /></div>,
-    fil: <VillageFeed user={user} avatar={avatar} authorName={profile?.display_name ?? 'Moi'} />,
+    // Sur ordinateur, le fil a sa colonne à droite (collante) : « À
+    // découvrir », la newsletter, « Vous tenez un commerce ? ». L'enveloppe
+    // n'existe pas sur téléphone (display: contents), la colonne non plus.
+    fil: (
+      <div className="pcv-filW">
+        <VillageFeed user={user} avatar={avatar} authorName={profile?.display_name ?? 'Moi'} />
+        <DesktopVillageSidebar
+          encartPromo={showPlansCard ? (
+            <div className="pcv-sbPromo">
+              <PlansCardFinal
+                onClick={() => onUpgradePrompt?.('habitants', 'Promotions illimitées')}
+                onDismiss={() => { try { localStorage.setItem('pdv-plans-card-dismissed', '1') } catch { /* noop */ }; setPlansCardDismissed(true) }}
+              />
+            </div>
+          ) : null}
+        />
+      </div>
+    ),
   }
 
   return (
     // Sous un thème saisonnier, pas de crème : le décor fixe posé derrière le
     // panneau (page.tsx) doit se voir.
-    <div ref={racineRef} className={`min-h-full pb-6${fondTheme ? '' : ' bg-creme'}`}>
+    <div ref={racineRef} className={`pcv-vq lpv-titre-pc min-h-full pb-6${fondTheme ? '' : ' bg-creme'}`}>
       {/* Top bar bande blanche (identique carte) : logo + bouton Profil.
           pcv-hide : sur ordinateur, l'en-tête du site porte déjà le logo,
           le profil et les notifications — cette barre ferait doublon. */}
@@ -234,10 +252,11 @@ export default function VillageView({ onOpenProfil, onOpenSplash, onOpenAgendaTo
         )}
       </div>
 
-      {/* Grille bureau : le fil existant à gauche, la colonne d'encarts à
-          droite. Les deux enveloppes sont en `display: contents` en dessous de
-          1024 px — elles n'existent donc pas pour la mise en page mobile, qui
-          reste exactement celle d'avant. */}
+      {/* Grille bureau : une seule colonne de 1156 px où les blocs se rangent
+          dans l'ordre de la maquette ordinateur (`order`, desktop-village2.css)
+          — cinéma et théâtre côte à côte. Les enveloppes sont en
+          `display: contents` en dessous de 1024 px : elles n'existent donc pas
+          pour la mise en page mobile, qui reste exactement celle d'avant. */}
       <div className="pcv-villageGrid">
       <div className="pcv-villageMain">
 
@@ -296,21 +315,14 @@ export default function VillageView({ onOpenProfil, onOpenSplash, onOpenAgendaTo
           lib/villageOrdre). Chacune décide seule de s'afficher (réglage de
           visibilité, rien à montrer = pas de bloc) : les déplacer ne change
           rien à leur contenu. */}
-      <ChargementGroupe>
-        {ordreSections.map(id => <Fragment key={id}>{sections[id]}</Fragment>)}
+      {/* Chaque section dans une enveloppe `pcv-vs` (display: contents sur
+          téléphone) qui porte sa place sur ordinateur. Là, l'ordre réglé en
+          admin cède à celui de la maquette ordinateur. */}
+      <ChargementGroupe className="pcv-vqGroupe">
+        {ordreSections.map(id => <div key={id} className={`pcv-vs pcv-o-${id}`}>{sections[id]}</div>)}
       </ChargementGroupe>
 
       </div>
-      <DesktopVillageSidebar
-        encartPromo={showPlansCard ? (
-          <div className="pcv-sbPromo">
-            <PlansCardFinal
-              onClick={() => onUpgradePrompt?.('habitants', 'Promotions illimitées')}
-              onDismiss={() => { try { localStorage.setItem('pdv-plans-card-dismissed', '1') } catch { /* noop */ }; setPlansCardDismissed(true) }}
-            />
-          </div>
-        ) : null}
-      />
       </div>
 
       {/* L'Assistant Village — bouton flottant par-dessus la page, hors du
@@ -443,6 +455,9 @@ function TodaySection({ onVoirTout }: { onVoirTout?: () => void }) {
 }
 
 /* ── Le fil du village (posts sur_village de tout le monde) ────────────── */
+/** Sur ordinateur : publications montrées d'abord, puis par paquets de cette taille. */
+const FIL_PC = 8
+
 function VillageFeed({ user, avatar, authorName }: { user: ReturnType<typeof useAuth>['user']; avatar: string | null; authorName: string }) {
   const myId = user?.id ?? null
   const { openAuthModal } = useAuthModal()
@@ -450,6 +465,7 @@ function VillageFeed({ user, avatar, authorName }: { user: ReturnType<typeof use
   const [loading, setLoading] = useState(true)
   const [composerOpen, setComposerOpen] = useState(false)
   const [commentsForPost, setCommentsForPost] = useState<VillagePost | null>(null)
+  const [filVisible, setFilVisible] = useState(FIL_PC)
   const { territoire: territoireVillage } = useTerritoire()
   const idTerritoireVillage = territoireVillage?.id ?? null
 
@@ -547,7 +563,7 @@ function VillageFeed({ user, avatar, authorName }: { user: ReturnType<typeof use
           Le compteur ne coûte AUCUNE requête — c'est le nombre de posts déjà
           chargés par ce composant. Masqué tant que le chargement n'a rien
           rendu, pour ne pas afficher « 0 publication » puis se corriger. */}
-      <div className="flex items-baseline justify-between gap-2.5 px-4 pb-2.5 pt-[22px]">
+      <div className="pcv-filH flex items-baseline justify-between gap-2.5 px-4 pb-2.5 pt-[22px]">
         <span className="font-serif text-[20px] leading-[1.15] text-texte" style={{ letterSpacing: '-0.02em' }}><TitreVivant texte="Le fil du territoire" /></span>
         {posts.length > 0 && (
           <span className="shrink-0 text-[11.5px]" style={{ color: '#7A6A5A' }}>
@@ -556,7 +572,7 @@ function VillageFeed({ user, avatar, authorName }: { user: ReturnType<typeof use
         )}
       </div>
 
-    <div className="px-4">
+    <div className="pcv-filCorps px-4">
       {/* Composer launcher — poste sur le village */}
       <button
         type="button"
@@ -577,9 +593,13 @@ function VillageFeed({ user, avatar, authorName }: { user: ReturnType<typeof use
             Le fil du village est vide. Sois le premier à publier quelque chose !
           </p>
         )}
-        {posts.map(p => (
+        {/* Sur ordinateur, les FIL_PC premières puis un bouton : le
+            défilement sans fin rendait la page interminable. Les suivantes
+            sont dans la page mais masquées (`pcv-filCache`, ordinateur
+            seulement) : le téléphone garde tout le fil. */}
+        {posts.map((p, i) => (
+          <div key={p.id} className={i < filVisible ? 'pcv-filPost' : 'pcv-filPost pcv-filCache'}>
           <PostCard
-            key={p.id}
             post={p}
             authorName={p.authorName}
             authorAvatar={p.authorAvatar}
@@ -592,7 +612,13 @@ function VillageFeed({ user, avatar, authorName }: { user: ReturnType<typeof use
             onDelete={() => handleDelete(p)}
             onComment={() => setCommentsForPost(p)}
           />
+          </div>
         ))}
+        {posts.length > filVisible && (
+          <button type="button" className="pcv-only pcv-filPlus" onClick={() => setFilVisible(v => v + FIL_PC)}>
+            Voir les {Math.min(FIL_PC, posts.length - filVisible)} publications suivantes
+          </button>
+        )}
       </div>
 
       {composerOpen && (

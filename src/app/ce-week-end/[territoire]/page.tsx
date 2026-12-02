@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import PageAgendaPublic from '@/components/PageAgendaPublic'
-import { evenementsDuWeekEnd, dansLeTerritoire, titreTerritoire, territoirePublic, PAR_PAGE } from '@/lib/agendaPublic'
-import { getDateRange } from '@/lib/filters'
+import { evenementsDuWeekEnd, joursDuWeekEnd, dansLeTerritoire, titreTerritoire, territoirePublic, PAR_PAGE } from '@/lib/agendaPublic'
 import { territoireParSlug } from '@/lib/territoires'
 import { SITE } from '@/lib/seo'
 
@@ -10,23 +9,6 @@ import { SITE } from '@/lib/seo'
 export const revalidate = 0
 
 type Props = { params: Promise<{ territoire: string }> }
-
-const fmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
-
-/** « vendredi 13, samedi 14 et dimanche 15 novembre » */
-function joursDuWeekEnd(): string {
-  const r = getDateRange('ce_week_end')
-  if (!r) return ''
-  const jours: string[] = []
-  for (let t = Date.parse(`${r.from}T12:00:00Z`); t <= Date.parse(`${r.to}T12:00:00Z`); t += 86_400_000) {
-    jours.push(fmt.format(new Date(t)))
-  }
-  // Le mois n'est dit qu'une fois, à la fin, quand il ne change pas.
-  const mois = (s: string) => s.split(' ').slice(2).join(' ')
-  const memeMois = jours.every(j => mois(j) === mois(jours[jours.length - 1]))
-  const courts = memeMois ? jours.map((j, i) => (i < jours.length - 1 ? j.split(' ').slice(0, 2).join(' ') : j)) : jours
-  return courts.length > 1 ? `${courts.slice(0, -1).join(', ')} et ${courts[courts.length - 1]}` : courts[0]
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { territoire: slug } = await params

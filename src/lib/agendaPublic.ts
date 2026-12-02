@@ -7,6 +7,7 @@ import { dateParis } from '@/lib/cinema'
 import { SITE, communeDe, slugCommune } from '@/lib/seo'
 import { territoiresActifs, territoireParDefaut, territoireParSlug, type Territoire } from '@/lib/territoires'
 import { haversineKm } from '@/lib/distance'
+import { getDateRange } from '@/lib/filters'
 import type { Categorie, Evenement } from '@/lib/types'
 
 /**
@@ -28,6 +29,28 @@ export function aLaCommune(nom: string): string {
   if (/^Le\s/i.test(nom)) return `au ${nom.slice(3)}`
   if (/^Les\s/i.test(nom)) return `aux ${nom.slice(4)}`
   return `à ${nom}`
+}
+
+const JOUR_LONG = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
+const JOUR_COURT = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' })
+
+/**
+ * « vendredi 13, samedi 14 et dimanche 15 novembre » ; `court` : « ven. 13,
+ * sam. 14 et dim. 15 novembre » (la carte du guide sur l'accueil).
+ */
+export function joursDuWeekEnd(court = false): string {
+  const r = getDateRange('ce_week_end')
+  if (!r) return ''
+  const fmt = court ? JOUR_COURT : JOUR_LONG
+  const jours: string[] = []
+  for (let t = Date.parse(`${r.from}T12:00:00Z`); t <= Date.parse(`${r.to}T12:00:00Z`); t += 86_400_000) {
+    jours.push(fmt.format(new Date(t)))
+  }
+  // Le mois n'est dit qu'une fois, à la fin, quand il ne change pas.
+  const mois = (s: string) => s.split(' ').slice(2).join(' ')
+  const memeMois = jours.every(j => mois(j) === mois(jours[jours.length - 1]))
+  const courts = memeMois ? jours.map((j, i) => (i < jours.length - 1 ? j.split(' ').slice(0, 2).join(' ') : j)) : jours
+  return courts.length > 1 ? `${courts.slice(0, -1).join(', ')} et ${courts[courts.length - 1]}` : courts[0]
 }
 
 /**

@@ -4,6 +4,7 @@ import useSWR from 'swr'
 import { useTerritoire } from '@/components/TerritoireProvider'
 import { useDefilementDoux } from '@/hooks/useDefilementDoux'
 import TitreVivant from '@/components/village/TitreVivant'
+import FlechesRail from '@/components/desktop/FlechesRail'
 import { getPrixAffiche, estUneRecherche, photoPrincipale, CATEGORIES_LABELS, type Annonce } from '@/lib/annonces'
 
 /**
@@ -52,13 +53,14 @@ export default function AnnoncesAffiche() {
             <line x1="5" y1="12" x2="19" y2="12" /><polyline points="13 6 19 12 13 18" />
           </svg>
         </Link>
+        <FlechesRail rail={piste} />
       </div>
 
       {/* Le cadre de la piste : sur téléphone, elle y glisse (useDefilementDoux)
           au lieu de défiler — une zone défilante captait le glissé vertical.
           Liste écrite deux fois : la copie (lpv-defileDup) referme la boucle. */}
       <div>
-      <div ref={piste} className="flex items-stretch gap-2.5 lg:overflow-x-auto px-4 pb-1" style={{ scrollbarWidth: 'none' }}>
+      <div ref={piste} className="pcv-railAn flex items-stretch gap-2.5 lg:overflow-x-auto px-4 pb-1" style={{ scrollbarWidth: 'none' }}>
         {[...annonces, ...annonces].map((a, i) => {
           const copie = i >= annonces.length
           const photo = photoPrincipale(a)

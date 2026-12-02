@@ -1,6 +1,7 @@
 'use client'
 import { useDefilementDoux } from '@/hooks/useDefilementDoux'
 import TitreVivant from '@/components/village/TitreVivant'
+import FlechesRail from '@/components/desktop/FlechesRail'
 import Link from 'next/link'
 import useSWR from 'swr'
 import { useTerritoire } from '@/components/TerritoireProvider'
@@ -86,6 +87,7 @@ export default function CinemaAffiche({ isAdmin = false }: { isAdmin?: boolean }
             <line x1="5" y1="12" x2="19" y2="12" /><polyline points="13 6 19 12 13 18" />
           </svg>
         </Link>
+        <FlechesRail rail={piste} />
       </div>
 
       {/* Les affiches seules. Pas de bandeau de titre dessous : le titre est
