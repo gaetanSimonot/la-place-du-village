@@ -62,6 +62,10 @@ export async function GET(req: NextRequest) {
   // chaîne arbitraire depuis le client.
   const dateRaw = (searchParams.get('date') ?? '').trim()
   const dateExacte = /^\d{4}-\d{2}-\d{2}$/.test(dateRaw) ? dateRaw : null
+  // Fin d'une période (« du… au… », calendrier de l'ordinateur). Même
+  // validation stricte ; ignorée sans début ou si elle le précède.
+  const finRaw = (searchParams.get('fin') ?? '').trim()
+  const dateFinPeriode = dateExacte && /^\d{4}-\d{2}-\d{2}$/.test(finRaw) && finRaw > dateExacte ? finRaw : null
   const nowISO = new Date().toISOString()
   // Déclarée ici : le tri final en a besoin, hors du bloc qui la calcule.
   let range: { from: string; to: string } | null = null
@@ -92,7 +96,11 @@ export async function GET(req: NextRequest) {
   // événement d'un seul jour tombant pile ce jour).
   // Les passés y restent visibles : l'utilisateur a explicitement demandé une
   // date, même passée.
-  if (dateExacte) {
+  if (dateExacte && dateFinPeriode) {
+    // Période : ce qui se passe à un moment entre les deux dates.
+    q = q.lte('date_debut', dateFinPeriode)
+         .or(`date_fin.gte.${dateExacte},and(date_fin.is.null,date_debut.gte.${dateExacte})`)
+  } else if (dateExacte) {
     q = q.lte('date_debut', dateExacte)
          .or(`date_fin.gte.${dateExacte},and(date_fin.is.null,date_debut.eq.${dateExacte})`)
   } else {
@@ -243,13 +251,15 @@ export async function GET(req: NextRequest) {
    * la bonne réponse pour une exposition ouverte en continu — et le
    * comportement d'avant pour tout ce qui n'a pas encore été renseigné.
    */
-  const joursDemandes = dateExacte
+  const joursDemandes = dateExacte && dateFinPeriode
+    ? joursCouverts(dateExacte, dateFinPeriode)
+    : dateExacte
     ? new Set([jourISO(dateExacte)])
     : range ? joursCouverts(range.from, range.to) : null
 
   /** La periode reellement demandee, pour interroger les dates precises. */
   const bornesDemandees = dateExacte
-    ? { from: dateExacte, to: dateExacte }
+    ? { from: dateExacte, to: dateFinPeriode ?? dateExacte }
     : range
 
   let evenements = [...(evRes.data ?? [])]

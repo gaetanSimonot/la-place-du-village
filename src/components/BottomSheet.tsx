@@ -69,6 +69,8 @@ interface Props {
   /** En-tête du mode qui a pris la feuille (bons plans) : posé dans la zone
    *  de poignée mesurée, comme le compteur et les filtres des événements. */
   enteteMode?: React.ReactNode
+  /** Ordinateur seulement (pcv-only) : sous le compteur, les filtres actifs et l'encart partenaire. */
+  enteteBureau?: React.ReactNode
   producers?: ProducerCard[]
   producerLoading?: boolean
   selectedProducerId?: string | null
@@ -141,7 +143,7 @@ export default function BottomSheet({
   onPeekHeightChange, proEvents = [], herosDiapo = null, onDiscoverPro, onOpenEvent,
   restoreToId = null, onListStateRestored,
   favIds = [], onToggleFav,
-  appMode, onAppModeChange, contenuTransport, enteteMode, zoneListe = null, onToutVoir, producers = [], producerLoading = false,
+  appMode, onAppModeChange, contenuTransport, enteteMode, enteteBureau, zoneListe = null, onToutVoir, producers = [], producerLoading = false,
   selectedProducerId = null, onSelectProducer, onViewProducerOnMap,
   selectedCats = [], onSelectedCatsChange,
   availableProducts = [],
@@ -668,8 +670,8 @@ export default function BottomSheet({
           `userSelect: none` s'arrête ici : plus bas viennent les champs de
           recherche de l'annuaire, où il faut pouvoir poser le curseur. */}
       <div style={{ flexShrink: 0, userSelect: 'none' }}>
-        {/* Poignée visuelle */}
-        <div style={{ padding: '10px 0 6px' }}>
+        {/* Poignée visuelle — pas sur ordinateur : la liste ne se tire pas. */}
+        <div className="pcv-hide" style={{ padding: '10px 0 6px' }}>
           <div style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: '#C8BDB0', margin: '0 auto' }} />
         </div>
 
@@ -693,8 +695,10 @@ export default function BottomSheet({
               événement{visibleSource.length > 1 ? 's' : ''}
               <span style={{ opacity: 0.5 }}> · </span>
               <span style={{ fontSize: 11, color: '#9E9089' }}>{zoneListe ? 'dans la zone de la carte' : 'marchés · ateliers · concerts'}</span>
-              {zoneListe && onToutVoir && <LienToutVoir onClick={onToutVoir} />}
+              {zoneListe && onToutVoir && <LienToutVoir onClick={onToutVoir} total={evenements.filter(e => !hiddenIds.has(e.id)).length} />}
             </div>
+            {/* Ordinateur : les filtres actifs, l'encart partenaire. */}
+            {enteteBureau}
             {/* Wheels centrés ~300px, marges latérales restent grabable.
                 pcv-hide : sur bureau, ces deux filtres sont dans la barre
                 flottante au bas de la carte. */}
@@ -745,8 +749,9 @@ export default function BottomSheet({
                   ? 'Producteurs · artisans · locaux…'
                   : zoneListe ? 'Dans la zone de la carte' : 'Restos · bars · hébergements…'
                 }
-                {annuaireTabIdx === 1 && zoneListe && onToutVoir && <LienToutVoir onClick={onToutVoir} />}
+                {annuaireTabIdx === 1 && zoneListe && onToutVoir && <LienToutVoir onClick={onToutVoir} total={displayedEtabs.length} />}
               </p>
+              {enteteBureau}
             </div>
             {/* Segmented control Agenda / Annuaire — caché en V3 (3-mode top remplace) */}
             {!topBarV3 && (
@@ -1389,7 +1394,7 @@ function SkeletonCard() {
 }
 
 /** « Tout voir » — sort de « la liste suit la carte » jusqu'au prochain geste sur la carte. */
-function LienToutVoir({ onClick }: { onClick: () => void }) {
+function LienToutVoir({ onClick, total }: { onClick: () => void; total?: number }) {
   return (
     <button
       type="button"
@@ -1397,7 +1402,9 @@ function LienToutVoir({ onClick }: { onClick: () => void }) {
       onClick={e => { e.stopPropagation(); onClick() }}
       style={{ marginLeft: 6, background: 'none', border: 'none', padding: 0, color: '#2D5A3D', fontSize: 11, fontWeight: 800, textDecoration: 'underline', cursor: 'pointer', fontFamily: 'inherit' }}
     >
-      Tout voir
+      {/* Téléphone : « Tout voir » ; ordinateur : « voir les 642 ». */}
+      <span className="pcv-hide">Tout voir</span>
+      {total != null && <span className="pcv-only pcv-inl">voir les {total}</span>}
     </button>
   )
 }

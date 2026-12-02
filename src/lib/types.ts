@@ -104,6 +104,11 @@ export interface Filtres {
    * null / absent = pas de date précise, c'est `quand` qui filtre.
    */
   date?: string | null
+  /**
+   * Fin d'une période choisie au calendrier (« du `date` au `dateFin` »),
+   * YYYY-MM-DD. Sans `date`, ignorée. Absente = un seul jour.
+   */
+  dateFin?: string | null
 }
 
 export type AppMode = 'agenda' | 'annuaire'

@@ -22,6 +22,7 @@ import { useSuiviFeuille } from '@/hooks/useSuiviFeuille'
 import { pinBonPlanSvg, PIN_BON_PLAN, CarteVignetteBonPlan, type VignetteBonPlan } from '@/components/BonsPlansCarte'
 import { viserGoogle, hauteurBlocGoogle, desQueVignettePrete, margesCadrage, fenetreVisible, cadrable, desQueCadrable, sansAberrants, bornesDe, empreinteBornes, MARGE_HAUT_COMMERCES, margeHaute, margeBasse } from '@/lib/carteCadrage'
 import { zoneVisible, type ZoneCarte } from '@/lib/zoneCarte'
+import { ecranBureau } from '@/lib/bureau'
 
 /**
  * De combien la vignette se pose au-dessus du point. Une seule définition :
@@ -811,6 +812,9 @@ interface Props {
 
 export default function MapView({ evenements, selectedId, onSelectEvent, onDeselect, onOpenEvent, restaurerVue, vueRestauree = false, viserLieu, onBlocTropGrand, sheetYRepos, onMapDragStart, onMapDragEnd, onCameraIdle, onZoneVisible = null, regroupement = 'normal', sheetY, panEnCoursRef, producers = [], selectedProducerId = null, onSelectProducer, onOpenProducer, etablissements = [], selectedEtabId: selectedEtabIdProp, onSelectEtab, onOpenEtablissement, vignettesBonsPlans = null, transport = null }: Props) {
   const [internalEtabId, setInternalEtabId] = useState<string | null>(null)
+  // Ordinateur ? Lu après le montage (jamais au rendu : écart serveur/client).
+  const [bureau, setBureau] = useState(false)
+  useEffect(() => { setBureau(ecranBureau()) }, [])
   const selectedEtabId    = selectedEtabIdProp !== undefined ? selectedEtabIdProp : internalEtabId
   const setSelectedEtabId = onSelectEtab ?? setInternalEtabId
   const selectedEvent    = selectedId ? evenements.find(e => e.id === selectedId) : null
@@ -847,8 +851,11 @@ export default function MapView({ evenements, selectedId, onSelectEvent, onDesel
         gestureHandling="greedy"
         mapTypeControl={false}
         streetViewControl={false}
-        fullscreenControl={false}
-        zoomControl={false}
+        /* Ordinateur : plein écran (en haut à droite) et zoom + / − (en bas
+           à droite) — les places par défaut de Google. Téléphone : rien, on
+           zoome aux doigts. */
+        fullscreenControl={bureau}
+        zoomControl={bureau}
         clickableIcons={false}
         /* Taper le fond referme la vignette ouverte — le geste attendu partout
            ailleurs. Un clic sur une punaise ne passe pas par ici (le marqueur

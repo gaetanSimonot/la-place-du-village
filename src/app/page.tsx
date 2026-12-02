@@ -20,8 +20,10 @@ import { useAuthModal } from '@/contexts/AuthModalContext'
 
 import MapStylePicker from '@/components/MapStylePicker'
 import ProBandeau from '@/components/ProBandeau'
-import AgendaFilterWheel, { AgendaDateButton } from '@/components/AgendaFilterWheel'
-import DesktopMapFilters from '@/components/desktop/DesktopMapFilters'
+import DesktopMapFilters, { QUAND, libelleDate } from '@/components/desktop/DesktopMapFilters'
+import { CATEGORIES } from '@/lib/categories'
+import { ETAB_TYPE_LIST } from '@/lib/etablissement-types'
+import { PRODUIT_CATS } from '@/lib/produit-cats'
 import DesktopAnnuaireFilters from '@/components/desktop/DesktopAnnuaireFilters'
 import VillageView from '@/components/VillageView'
 import type { SearchKind } from '@/components/HubSearchModal'
@@ -567,7 +569,19 @@ export default function HomePage() {
 
   // Zone user (localStorage)
   const [zonePopup, setZonePopup]       = useState(false)
+  // Échap referme les réglages de la carte (fenêtre sous la barre, ordinateur).
+  useEffect(() => {
+    if (!zonePopup) return
+    const touche = (e: KeyboardEvent) => { if (e.key === 'Escape') setZonePopup(false) }
+    window.addEventListener('keydown', touche)
+    return () => window.removeEventListener('keydown', touche)
+  }, [zonePopup])
   const [userRayon, setUserRayon]       = useState<number>(RAYON_DEFAUT)
+  /* La limite réglée en admin pour tous (rayon d'affichage du territoire) :
+     le rayon de chacun ne la dépasse jamais. `rayonVu` est celui qui
+     s'affiche et s'enregistre — 45 km par défaut, 40 si l'admin a mis 40. */
+  const rayonMax = rayonAffichage && rayonAffichage > 0 ? rayonAffichage : 200
+  const rayonVu = Math.min(userRayon, rayonMax)
   const [userVille, setUserVille]       = useState('')
   const [userCentre, setUserCentre]     = useState<{ lat: number; lng: number; nom: string } | null>(null)
   const [userZoneActive, setUserZoneActive] = useState(false)
@@ -1275,6 +1289,7 @@ export default function HomePage() {
           : prev.categories,
         quand: (quand as import('@/lib/types').FiltreQuand) ?? prev.quand,
         date: /^\d{4}-\d{2}-\d{2}$/.test(date ?? '') ? date : prev.date ?? null,
+        dateFin: /^\d{4}-\d{2}-\d{2}$/.test(sp.get('fin') ?? '') ? sp.get('fin') : prev.dateFin ?? null,
       }))
     }
 
@@ -1316,6 +1331,7 @@ export default function HomePage() {
       if (filtres.categories.length > 0) sp.set('cat', filtres.categories.join(','))
       if (filtres.quand !== 'toujours')  sp.set('quand', filtres.quand)
       if (filtres.date)                  sp.set('date', filtres.date)
+      if (filtres.date && filtres.dateFin) sp.set('fin', filtres.dateFin)
       if (modeNoel)                      sp.set('noel', '1')
     } else if (mode === 'annuaire') {
       // Commerces = défaut → on omet ?ann pour garder l'URL propre.
@@ -1466,8 +1482,9 @@ export default function HomePage() {
     if (filtres.categories.length > 0) params.set('cat', filtres.categories.join(','))
     params.set('quand', filtres.quand)
     // Date précise du calendrier : prime sur `quand` côté API, et donne sa
-    // propre entrée de cache CDN.
+    // propre entrée de cache CDN. `fin` : la période (calendrier ordinateur).
     if (filtres.date) params.set('date', filtres.date)
+    if (filtres.date && filtres.dateFin) params.set('fin', filtres.dateFin)
     if (slugTerritoire) params.set('territoire', slugTerritoire)
     return `/api/agenda?${params.toString()}`
   }, [filtres, territoirePret, slugTerritoire])
@@ -1493,9 +1510,10 @@ export default function HomePage() {
     const params = new URLSearchParams()
     params.set('quand', filtres.quand)
     if (filtres.date) params.set('date', filtres.date)
+    if (filtres.date && filtres.dateFin) params.set('fin', filtres.dateFin)
     if (slugTerritoire) params.set('territoire', slugTerritoire)
     return `/api/agenda?${params.toString()}`
-  }, [filtres.quand, filtres.date, territoirePret, slugTerritoire])
+  }, [filtres.quand, filtres.date, filtres.dateFin, territoirePret, slugTerritoire])
 
   const { data: agendaToutesCatsData } = useSWR(agendaKeyToutesCats)
 
@@ -2151,73 +2169,80 @@ export default function HomePage() {
               </div>
             )}
 
-            {/* Colonne de filtres du bureau, à gauche de la liste. Elle écrit
-                dans le même `filtres` que les molettes de la barre flottante :
-                les deux restent d'accord sans qu'on ait à les synchroniser. */}
-            {showBtns && appMode === 'agenda' && (
-              <DesktopMapFilters
-                filtres={filtres}
-                onFiltresChange={setFiltres}
-                evenements={evenementsZoneToutesCats}
-                categories={categoriesNoel}
-              />
-            )}
-
-            {/* L'autre face de la carte a droit à la même colonne : les
-                commerces et les producteurs se choisissaient dans une rangée
-                de pastilles qui défile, héritée du téléphone, alors que la
-                place était là. */}
-            {showBtns && appMode === 'annuaire' && !modeTransport && (
-              <DesktopAnnuaireFilters
-                onglet={annuaireTab}
-                etablissements={etablissementsZoneTousTypes}
-                producteurs={producteursZoneToutesCats}
-                typeActif={selectedEtabType}
-                onTypeChange={setSelectedEtabType}
-                catsActives={selectedCats}
-                onCatsChange={c => setSelectedCats(c as typeof selectedCats)}
-              />
-            )}
-
-            {/* ── Barre de commandes du bureau, flottante au bas de la carte ──
-                Sur mobile, ces réglages vivent en haut de l'écran et dans la
-                feuille : c'est là qu'ils tombent sous le pouce. Sur bureau
-                l'œil est au centre, et une grande carte se pilote depuis le
-                bas — on regroupe donc au même endroit le choix du type de
-                carte, les deux filtres et le calendrier.
-                Ce sont les MÊMES composants et le MÊME état que le mobile :
-                rien n'est dupliqué, seuls les exemplaires mobiles sont
-                masqués au-dessus de 1024 px. */}
+            {/* ── Barre d'outils de la carte, version ordinateur ─────────────
+                Pleine largeur sous l'en-tête (maquette « carte-pc ») : à gauche
+                les modes, au centre le bloc de l'app (Que faire, Quand,
+                calendrier), à droite la zone et ses réglages. Elle remplace la
+                colonne de filtres et le bloc flottant sur la carte.
+                MÊME état que le téléphone (filtres, types, modes) : rien n'est
+                dupliqué, seuls les exemplaires mobiles sont masqués. */}
             {showBtns && (
-              <div className="pcv-only pcv-mapCtl">
-                <div className="pcv-mapCtlSegs">
-                  {MODES.map(m => (
-                    <button
-                      key={m.id}
-                      onClick={() => setMapMode(m.id)}
-                      className={!modeTransport && !modeNoel && mapMode === m.id ? 'pcv-mapCtlOn' : undefined}
-                    >
-                      {m.label}
-                    </button>
-                  ))}
+              <div className="pcv-only pcv-mapBarre">
+                <div className="pcv-mapCtlSegs" role="tablist" aria-label="Que montre la carte">
+                  {MODES.map(m => {
+                    const on = !modeTransport && !modeNoel && !modeBonsPlans && mapMode === m.id
+                    return (
+                      <button key={m.id} role="tab" aria-selected={on} className={on ? 'pcv-mapCtlOn' : undefined}
+                              onClick={() => { if (modeBonsPlans) setSelectedEtabId(null); setMapMode(m.id) }}>
+                        {m.label}
+                      </button>
+                    )
+                  })}
                   {(noelDisponible || modeNoel) && (
-                    <button onClick={entrerNoel} aria-label="Noël" className={modeNoel ? 'pcv-mapCtlOn' : undefined}>
+                    <button role="tab" aria-selected={modeNoel} onClick={entrerNoel} className={modeNoel ? 'pcv-mapCtlOn' : undefined}>
                       <IconeSapin />Noël
                     </button>
                   )}
-                  <button onClick={() => { setModeBonsPlans(false); setModeNoel(false); setModeTransport(true) }} aria-label="Transport"
+                  <button role="tab" aria-selected={modeBonsPlans} className={modeBonsPlans ? 'pcv-mapCtlOn' : undefined}
+                          onClick={() => { setModeTransport(false); setModeNoel(false); setSelectedEtabId(null); setModeBonsPlans(true) }}>
+                    Bons plans
+                  </button>
+                  <button role="tab" aria-selected={modeTransport} onClick={() => { setModeBonsPlans(false); setModeNoel(false); setModeTransport(true) }}
                           className={modeTransport ? 'pcv-mapCtlOn' : undefined}>
                     <IconeBus />Transport
                   </button>
                 </div>
-                {appMode === 'agenda' && !modeTransport && (
-                  <div className="pcv-mapCtlFiltres">
-                    <AgendaFilterWheel filtres={filtres} onFiltresChange={setFiltres} categories={categoriesNoel} />
-                    <AgendaDateButton filtres={filtres} onFiltresChange={setFiltres} />
-                  </div>
-                )}
+
+                <div className="pcv-barreFlt">
+                  {appMode === 'agenda' && !modeTransport && !modeBonsPlans && (
+                    <DesktopMapFilters
+                      filtres={filtres}
+                      onFiltresChange={setFiltres}
+                      evenements={evenementsZoneToutesCats}
+                      categories={categoriesNoel}
+                    />
+                  )}
+                  {appMode === 'annuaire' && !modeTransport && !modeBonsPlans && (
+                    <DesktopAnnuaireFilters
+                      onglet={annuaireTab}
+                      etablissements={etablissementsZoneTousTypes}
+                      producteurs={producteursZoneToutesCats}
+                      typeActif={selectedEtabType}
+                      onTypeChange={setSelectedEtabType}
+                      catsActives={selectedCats}
+                      onCatsChange={c => setSelectedCats(c as typeof selectedCats)}
+                    />
+                  )}
+                </div>
+
+                {/* La zone en cours, qui ouvre les réglages de la carte. */}
+                <button type="button" className="pcv-barreZone" aria-haspopup="dialog" aria-expanded={zonePopup}
+                        onClick={() => setZonePopup(o => !o)}>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <path d="M12 22s-7-7.5-7-12a7 7 0 0 1 14 0c0 4.5-7 12-7 12z" /><circle cx="12" cy="10" r="2.5" />
+                  </svg>
+                  <span>
+                    {(zonePersoActive ? userCentre?.nom : null) ?? territoireVu?.nom ?? 'Ganges'}
+                    {' · '}
+                    {zonePersoActive ? rayonVu : (rayonAffichage && rayonAffichage > 0 ? rayonAffichage : rayonVu)} km
+                  </span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                  </svg>
+                </button>
               </div>
             )}
+
 
 
             {/* Stack boutons flottants à gauche (sous la top bar) : réglages · loupe */}
@@ -2240,8 +2265,10 @@ export default function HomePage() {
             {/* (Le « + » Publier est revenu dans la bottom nav — plus de bouton flottant ici) */}
 
             {/* Chip filtre texte actif — vient de la recherche du hub, retirable */}
+            {/* pcv-hide : sur ordinateur, ce filtre est une puce de la ligne
+                « Filtres : » en tête de liste. */}
             {showBtns && !modeBonsPlans && activeSearch.trim() && (
-              <div style={{
+              <div className="pcv-hide" style={{
                 position: 'absolute', top: 'calc(env(safe-area-inset-top, 0px) + 116px)', left: 64, right: 68, zIndex: 200,
                 display: 'flex', justifyContent: 'flex-start',
               }}>
@@ -2287,11 +2314,15 @@ export default function HomePage() {
       {/* Réglages de la carte — V3 */}
       {zonePopup && (
         <>
+          {/* Sur ordinateur (`pcv-zoneFond` / `pcv-zonePop`, desktop-carte.css) :
+              une fenêtre de 400 px sous le bouton de zone de la barre, au lieu
+              du tiroir plein écran qui monte du bas. */}
           <div
+            className="pcv-zoneFond"
             onClick={() => setZonePopup(false)}
             style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(26,18,9,0.55)', backdropFilter: 'blur(3px)' }}
           />
-          <div style={{
+          <div className="pcv-zonePop" role="dialog" aria-label="Réglages de la carte" style={{
             position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 301,
             backgroundColor: '#fff', borderRadius: '22px 22px 0 0',
             display: 'flex', flexDirection: 'column',
@@ -2299,7 +2330,7 @@ export default function HomePage() {
             fontFamily: 'var(--font-body), sans-serif',
           }}>
             {/* Grabber */}
-            <div style={{ width: 40, height: 4, borderRadius: 999, background: '#E4DED2', margin: '10px auto 6px', flexShrink: 0 }} />
+            <div className="pcv-hide" style={{ width: 40, height: 4, borderRadius: 999, background: '#E4DED2', margin: '10px auto 6px', flexShrink: 0 }} />
 
             {/* Header DM Serif + reset link */}
             <div style={{ padding: '8px 20px 14px', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, flexShrink: 0 }}>
@@ -2379,12 +2410,14 @@ export default function HomePage() {
               <p style={{ fontSize: 11, fontWeight: 800, color: '#7A6A5A', textTransform: 'uppercase', letterSpacing: 1, margin: '14px 4px 8px' }}>Rayon de recherche</p>
               <div style={{ background: '#FDFAF5', border: '1px solid #F0EAE0', borderRadius: 14, padding: '14px 14px 16px', marginBottom: 16 }}>
                 <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 6, marginBottom: 12 }}>
-                  <span style={{ fontFamily: 'var(--font-display), Georgia, serif', fontSize: 32, color: '#2D5A3D', lineHeight: 1 }}>{userRayon}</span>
+                  <span style={{ fontFamily: 'var(--font-display), Georgia, serif', fontSize: 32, color: '#2D5A3D', lineHeight: 1 }}>{rayonVu}</span>
                   <span style={{ fontSize: 13, fontWeight: 700, color: '#2D5A3D' }}>km</span>
                 </div>
                 <div style={{ display: 'flex', gap: 6, justifyContent: 'center', marginBottom: 12, flexWrap: 'wrap' }}>
-                  {[10, 30, 45, 65, 100].map(km => {
-                    const active = userRayon === km
+                  {/* Jamais au-delà de la limite réglée en admin : elle est le
+                      dernier choix proposé (40 km → 10, 30, 40). */}
+                  {Array.from(new Set([...[10, 30, 45, 65, 100].filter(km => km < rayonMax), ...(rayonMax <= 200 ? [rayonMax] : [])])).map(km => {
+                    const active = rayonVu === km
                     return (
                       <button
                         key={km}
@@ -2403,19 +2436,14 @@ export default function HomePage() {
                     )
                   })}
                 </div>
+                {/* Le curseur s'arrête à la limite fixée en admin pour tous :
+                    au-delà, rien ne s'afficherait (il allait jusqu'à 200). */}
                 <input
-                  type="range" min={5} max={200} step={5}
-                  value={userRayon}
+                  type="range" min={5} max={rayonMax} step={5}
+                  value={rayonVu}
                   onChange={e => setUserRayon(Number(e.target.value))}
                   style={{ width: '100%', accentColor: '#2D5A3D' }}
                 />
-                {/* La limite de tous s'impose aussi à soi : on le dit plutôt
-                    que de laisser croire que 200 km montrent 200 km. */}
-                {rayonAffichage != null && rayonAffichage > 0 && userRayon > rayonAffichage && (
-                  <div style={{ fontSize: 11, color: '#7A6A5A', marginTop: 8, textAlign: 'center', lineHeight: 1.45 }}>
-                    Au-delà de {rayonAffichage} km, rien ne s’affiche : c’est la limite fixée par La Place pour tous.
-                  </div>
-                )}
               </div>
 
               {/* Admin : le rayon de TOUS (même réglage que « Outils zone géo »). */}
@@ -2656,13 +2684,14 @@ export default function HomePage() {
                     ?? { lat: GANGES.lat, lng: GANGES.lng, nom: 'Ganges' }
 
                   localStorage.setItem('pdv-zone-user', JSON.stringify({
-                    rayon: userRayon, nom: centre.nom, lat: centre.lat, lng: centre.lng,
+                    rayon: rayonVu, nom: centre.nom, lat: centre.lat, lng: centre.lng,
                     // Une zone personnelle appartient au territoire ou elle a
                     // ete reglee : 45 km autour de Ganges n'a aucun sens en
                     // vue Pau.
                     territoire: territoireVu?.slug ?? null,
                   }))
                   setUserZoneTerritoire(territoireVu?.slug ?? null)
+                  setUserRayon(rayonVu)
                   setUserCentre(centre)
                   setUserZoneActive(true)
                   // On ne recadre QUE si la personne a choisi une ville : bouger
@@ -2699,6 +2728,52 @@ export default function HomePage() {
 
       {/* Bottom Sheet — masqué sur le hub */}
       {<BottomSheet
+        /* Ordinateur : sous le compteur de la liste, la ligne des filtres
+           actifs (« Filtres : [Concert ×] [Ce week-end ×] · Tout effacer ») et
+           l'encart partenaire, qui flottait sur la carte. */
+        enteteBureau={(() => {
+          const puces: { cle: string; label: string; retirer: () => void }[] = []
+          if (appMode === 'agenda') {
+            const c = filtres.categories[0]
+            if (c) puces.push({ cle: 'cat', label: CATEGORIES[c]?.label ?? c, retirer: () => setFiltres(f => ({ ...f, categories: [] })) })
+            const d = libelleDate(filtres)
+            if (d) puces.push({ cle: 'date', label: d, retirer: () => setFiltres(f => ({ ...f, date: null, dateFin: null })) })
+            else if (filtres.quand !== 'toujours') puces.push({ cle: 'quand', label: QUAND.find(q => q.value === filtres.quand)?.label ?? '', retirer: () => setFiltres(f => ({ ...f, quand: 'toujours' })) })
+            if (searchQuery.trim()) puces.push({ cle: 'q', label: `« ${searchQuery.trim()} »`, retirer: () => setSearchQuery('') })
+          } else if (annuaireTab === 1) {
+            const t = ETAB_TYPE_LIST.find(x => x.id === selectedEtabType)
+            if (t) puces.push({ cle: 'type', label: t.label, retirer: () => setSelectedEtabType(null) })
+            if (etabSearch.trim()) puces.push({ cle: 'q', label: `« ${etabSearch.trim()} »`, retirer: () => setEtabSearch('') })
+          } else {
+            const c = PRODUIT_CATS.find(x => x.id === selectedCats[0])
+            if (c) puces.push({ cle: 'cat', label: c.label, retirer: () => setSelectedCats([]) })
+            if (producerSearch.trim()) puces.push({ cle: 'q', label: `« ${producerSearch.trim()} »`, retirer: () => setProducerSearch('') })
+          }
+          const pro = appMode === 'agenda' && (proEvents.length > 0 || herosDiapo)
+          if (!puces.length && !pro) return null
+          return (
+            <div className="pcv-only pcv-listeTete">
+              {puces.length > 0 && (
+                <div className="pcv-fActifs">
+                  <span className="l">Filtres :</span>
+                  {puces.map(p => (
+                    <button key={p.cle} type="button" onClick={p.retirer} aria-label={`Retirer le filtre ${p.label}`}>
+                      {p.label}<span aria-hidden>×</span>
+                    </button>
+                  ))}
+                  {puces.length > 1 && (
+                    <button type="button" className="tout" onClick={() => puces.forEach(p => p.retirer())}>Tout effacer</button>
+                  )}
+                </div>
+              )}
+              {pro && (
+                <div className="pcv-listePro">
+                  <ProBandeau events={proEvents} onDiscover={openEvent} compact heros={herosDiapo} />
+                </div>
+              )}
+            </div>
+          )
+        })()}
         /* Le transport prend la liste, il ne se superpose pas : c'est un mode
            de la carte au meme titre qu'Evenements ou Commerces. La feuille
            garde sa poignee, ses paliers et son defilement. */

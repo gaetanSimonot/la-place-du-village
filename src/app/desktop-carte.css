@@ -21,22 +21,28 @@
      organisation ne vient pas d'un gabarit de texte mais de la liste à gauche
      et de la barre de commandes en bas. */
 
-  /* La liste : colonne gauche, pleine hauteur. */
+  /* Refonte « carte-pc » (handoff-pc-carte-fiches-recherche) : une barre
+     d'outils pleine largeur en haut (84 px), puis la liste à gauche (440 px)
+     et la carte sur tout le reste. Plus de colonne de filtres. */
+
+  /* La liste : colonne gauche, sous la barre. */
   .pcv-sheetCol {
     transform: none !important;
-    top: 0 !important;
+    top: 84px !important;
     bottom: 0 !important;
-    left: 228px !important;
+    left: 0 !important;
     right: auto !important;
-    width: 370px !important;
-    height: 100% !important;
+    width: 440px !important;
+    height: auto !important;
     border-radius: 0 !important;
-    box-shadow: 1px 0 0 #E8E0D4, 4px 0 24px rgba(44,28,16,.06) !important;
+    background-color: #FDFAF5 !important;
+    box-shadow: 1px 0 0 #E8E0D4 !important;
   }
 
-  /* La carte occupe ce qui reste. */
+  /* La carte occupe ce qui reste — rien par-dessus. */
   .pcv-mapWrap {
-    left: 598px !important;
+    top: 84px !important;
+    left: 440px !important;
     bottom: 0 !important;
   }
 
@@ -81,46 +87,126 @@
      au-dessus de la feuille. Sur bureau, ce calcul le posait par-dessus la
      colonne de liste : on le range au bas de la CARTE, en encart, comme la
      bulle de la maquette. */
-  .pcv-proBandeau {
-    left: 386px !important;
-    right: auto !important;
-    bottom: 16px !important;
-    width: 380px !important;
-    max-width: calc(100% - 402px) !important;
-    border-radius: 14px;
-    overflow: hidden;
-    box-shadow: 0 10px 30px rgba(26,18,9,.22);
-  }
+  /* Refonte : il ne flotte plus sur la carte (coupé, collé au logo
+     Google) ; il passe en tête de la liste (`.pcv-listePro`). */
+  .pcv-proBandeau { display: none !important; }
 
 
   /* ─── Barre de commandes flottante, au bas de la carte ───────────────
      Type de carte, filtres et calendrier réunis là où l'œil est déjà : sur
      la carte. Elle flotte au-dessus, centrée sur la partie carte — pas sur
      l'écran, sinon la liste la décalerait vers la gauche. */
-  .pcv-mapCtl {
+  /* La barre d'outils, pleine largeur : modes · Que faire / Quand / calendrier · zone. */
+  .pcv-mapBarre {
     position: absolute;
     z-index: 30;
-    top: 16px;
-    left: 598px;
-    right: 0;
+    top: 0; left: 0; right: 0;
+    height: 84px;
     display: flex !important;
-    flex-direction: column;
     align-items: center;
-    gap: 10px;
-    pointer-events: none;
+    gap: 20px;
+    padding: 0 24px;
+    background: #fff;
+    border-bottom: 1px solid #E8E0D4;
+    box-shadow: 0 4px 14px rgba(44,28,16,.06);
   }
-  .pcv-mapCtl > * { pointer-events: auto; }
+  .pcv-barreFlt { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0; }
 
-  /* Choix du type de carte */
+  /* Choix du type de carte (segmented) */
   .pcv-mapCtlSegs {
     display: flex;
+    flex: none;
     gap: 2px;
     padding: 4px;
     border-radius: 14px;
-    background: rgba(255,255,255,.94);
-    backdrop-filter: blur(8px);
-    box-shadow: 0 6px 22px rgba(26,18,9,.20);
+    background: #F3EEE6;
   }
+
+  /* Les gros boutons « QUE FAIRE · Tout ⌃⌄ » et leurs menus. */
+  .pcv-gb { position: relative; flex: none; }
+  .pcv-gbB {
+    display: flex; align-items: center; gap: 10px; height: 52px; min-width: 190px; padding: 0 16px 0 18px;
+    border-radius: 16px; border: 1px solid #E8E0D4; background: #fff; color: #1A1209;
+    font-family: var(--font-inter), sans-serif; cursor: pointer; transition: .15s;
+  }
+  .pcv-gbB:hover { border-color: #C9BCA6; }
+  .pcv-gbB .t { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #7A6A5A; }
+  .pcv-gbB .v { flex: 1; text-align: left; font-size: 15px; font-weight: 800; white-space: nowrap; }
+  .pcv-gbB svg { color: #A99B89; }
+  .pcv-gbB.on { background: #2D5A3D; border-color: #2D5A3D; color: #fff; }
+  .pcv-gbB.on .t, .pcv-gbB.on svg { color: rgba(255,255,255,.8); }
+  .pcv-gbM {
+    position: absolute; top: calc(100% + 10px); left: 0; z-index: 320;
+    max-height: min(520px, calc(100vh - 220px)); overflow-y: auto;
+    padding: 6px; border-radius: 16px; background: #fff;
+    border: 1px solid #EFE7DA; box-shadow: 0 18px 44px rgba(26,18,9,.22);
+  }
+  .pcv-gbI {
+    display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 10px;
+    border: 0; border-radius: 10px; background: none; color: #1A1209;
+    font-family: var(--font-inter), sans-serif; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer;
+  }
+  .pcv-gbI:hover { background: #F7F1E6; }
+  .pcv-gbI .l { flex: 1; }
+  .pcv-gbI i { font-style: normal; font-size: 12.5px; color: #A99B89; font-weight: 600; }
+  .pcv-gbI.on { background: #E8F2EB; color: #2D5A3D; font-weight: 800; }
+
+  /* Le rond vert du calendrier et son mois. */
+  .pcv-cal {
+    width: 52px; height: 52px; border-radius: 50%; border: 0; cursor: pointer;
+    background: #2D5A3D; color: #fff; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 12px rgba(45,90,61,.25); transition: .15s;
+  }
+  .pcv-cal:hover { background: #1F4029; }
+  .pcv-cal.on { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #2D5A3D; }
+  .pcv-calM { left: auto; right: 0; width: 320px; padding: 14px; }
+  .pcv-calH { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .pcv-calH b { font-size: 14.5px; font-weight: 800; color: #1A1209; }
+  .pcv-calH button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid #E8E0D4; background: #fff; font-size: 18px; line-height: 1; cursor: pointer; color: #1A1209; }
+  .pcv-calG { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+  .pcv-calG .e { text-align: center; font-size: 11px; font-weight: 800; color: #A99B89; padding: 4px 0; }
+  .pcv-calG button { height: 36px; border: 0; border-radius: 10px; background: none; font-size: 13.5px; font-weight: 600; color: #1A1209; cursor: pointer; }
+  .pcv-calG button:hover { background: #F7F1E6; }
+  .pcv-calG button.passe { color: #C9BCA6; }
+  .pcv-calG button.auj { box-shadow: inset 0 0 0 2px #C84B2F; }
+  .pcv-calG button.sel { background: #2D5A3D; color: #fff; }
+  .pcv-calN { margin: 10px 0 0; font-size: 12px; color: #7A6A5A; text-align: center; }
+  .pcv-calX { display: block; margin: 8px auto 0; border: 0; background: none; color: #C84B2F; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+
+  /* La zone en cours, à droite de la barre : ouvre les réglages. */
+  .pcv-barreZone {
+    flex: none; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px;
+    border-radius: 12px; border: 1px solid #E8E0D4; background: #fff; color: #1A1209;
+    font-family: var(--font-inter), sans-serif; font-size: 13.5px; font-weight: 700; cursor: pointer;
+  }
+  .pcv-barreZone:hover, .pcv-barreZone[aria-expanded="true"] { border-color: #2D5A3D; }
+  .pcv-barreZone svg:first-child { color: #2D5A3D; }
+  .pcv-barreZone svg:last-child { color: #A99B89; }
+
+  /* Les réglages de la carte : une fenêtre de 400 px sous ce bouton, au lieu
+     du tiroir plein écran. Le fond reste cliquable pour fermer, transparent. */
+  .pcv-zoneFond { background: transparent !important; backdrop-filter: none !important; }
+  .pcv-zonePop {
+    top: 186px !important; bottom: auto !important; left: auto !important; right: 24px !important;
+    width: 400px; max-height: calc(100vh - 206px) !important;
+    border-radius: 18px !important; border: 1px solid #EFE7DA;
+    box-shadow: 0 18px 44px rgba(26,18,9,.24);
+    padding-top: 6px;
+  }
+
+  /* En tête de liste : les filtres actifs, puis l'encart partenaire. */
+  .pcv-listeTete { padding: 0 16px 6px; }
+  .pcv-fActifs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
+  .pcv-fActifs .l { font-size: 12px; font-weight: 700; color: #7A6A5A; }
+  .pcv-fActifs button {
+    display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px 0 11px;
+    border-radius: 999px; border: 0; background: #2D5A3D; color: #fff;
+    font-family: var(--font-inter), sans-serif; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .pcv-fActifs button span { font-size: 15px; line-height: 1; opacity: .85; }
+  .pcv-fActifs button.tout { background: none; color: #C84B2F; padding: 0 4px; }
+  .pcv-listePro { margin-bottom: 8px; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 10px rgba(44,28,16,.08); }
+  .pcv-inl { display: inline !important; }
   .pcv-mapCtlSegs button {
     padding: 8px 18px;
     border: 0;
@@ -173,11 +259,9 @@
 
   /* Les deux boutons ronds (réglages, loupe) se posaient par-dessus la
      liste : ils passent sur la carte, du côté opposé aux commandes. */
-  .pcv-mapTools {
-    left: auto !important;
-    right: 14px !important;
-    top: 16px !important;
-  }
+  /* Refonte : les réglages passent par le bouton de zone de la barre, et la
+     loupe faisait doublon avec la recherche de l'en-tête. */
+  .pcv-mapTools { display: none !important; }
 
   /* Le contenu de la liste défile pour lui-même : sur bureau, on veut voir
      la barre de défilement (handoff §10). */
@@ -305,11 +389,15 @@
   .pcv-evModalCorps [aria-label="Retour"] { display: none !important; }
 
   /* ─── Point de rupture (handoff §9) ────────────────────────────────── */
+  @media (max-width: 1280px) {
+    .pcv-sheetCol { width: 380px !important; }
+    .pcv-mapWrap  { left: 380px !important; }
+    .pcv-mapBarre { gap: 12px; padding: 0 16px; }
+    .pcv-gbB { min-width: 160px; }
+    .pcv-mapCtlSegs button { padding: 8px 11px !important; }
+  }
   @media (max-width: 1120px) {
-    .pcv-mapFlt   { width: 196px; }
-    .pcv-sheetCol { left: 196px !important; width: 320px !important; }
-    .pcv-mapWrap  { left: 516px !important; }
-    .pcv-mapCtl   { left: 516px !important; }
-
+    .pcv-mapCtlSegs svg { display: none; }
+    .pcv-barreZone span { display: none; }
   }
 }
