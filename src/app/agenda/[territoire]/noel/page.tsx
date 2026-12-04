@@ -160,11 +160,21 @@ function chapoDe(evts: Evenement[], ou: string): string {
 
 /* ── La page ───────────────────────────────────────────────────────────── */
 
+/** Images de partage faites à la main, par territoire (1200×630, < 600 Ko pour WhatsApp). */
+const OG_NOEL: Record<string, { url: string; alt: string }> = {
+  cevennes: { url: '/og/noel-cevennes.jpg', alt: "L'agenda de Noël des Cévennes — marchés, illuminations, concerts, ateliers" },
+}
+
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const p = await lire(params, searchParams)
   if (!p) return { title: 'La Place', robots: { index: false } }
   const n = p.evenements.length
-  const image = immanquablesDe(p.evenements)[0]?.image_url
+  // Cévennes : l'image de partage faite pour la page. Ailleurs : la première immanquable.
+  const ogFixe = OG_NOEL[p.t.slug]
+  const imm = immanquablesDe(p.evenements)[0]?.image_url
+  const images = ogFixe
+    ? [{ url: `${SITE}${ogFixe.url}`, width: 1200, height: 630, alt: ogFixe.alt }]
+    : imm && /^https:\/\//.test(imm) ? [{ url: imm }] : undefined
   return {
     title: `${titreDe(p.t, p.type, p.nav.communeNom)} Marchés de Noël, animations — La Place`,
     description: n
@@ -174,8 +184,9 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     alternates: { canonical: `${SITE}/agenda/${p.t.slug}/noel` },
     openGraph: {
       title: titreDe(p.t, p.type, p.nav.communeNom), url: `${SITE}/agenda/${p.t.slug}/noel`, siteName: 'La Place', type: 'website',
-      ...(image && /^https:\/\//.test(image) ? { images: [{ url: image }] } : {}),
+      ...(images ? { images } : {}),
     },
+    ...(images ? { twitter: { card: 'summary_large_image', images: images.map(i => i.url) } } : {}),
   }
 }
 
