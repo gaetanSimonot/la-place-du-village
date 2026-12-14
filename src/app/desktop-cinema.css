@@ -246,11 +246,11 @@
   html[data-univers] .pcv-btnP { background: var(--uni-accent); color: var(--nav-fab-ink); }
   html[data-univers] .pcv-btnP:hover { background: var(--uni-accent2); }
   html[data-univers] .pcv-av { background: var(--uni-accent); color: var(--nav-fab-ink); }
-  /* Le logo du site est une image à fond BLANC opaque (logo-la-place-v2.webp) :
-     posée telle quelle sur le bandeau sombre, c'est une tache. On l'assume
-     en petite plaque — arrondie et cernée, elle se lit comme une étiquette.
-     La seule autre issue serait un second fichier de logo détouré. */
+  /* Le logo du site (réglable dans l'admin, souvent détouré) posé sur le
+     bandeau sombre : on le met sur une petite plaque blanche, arrondie et
+     cernée, elle se lit comme une étiquette. */
   html[data-univers] .pcv-logo {
+    background: #fff;
     border-radius: 7px;
     box-shadow: 0 0 0 1px var(--uni-tint2);
   }

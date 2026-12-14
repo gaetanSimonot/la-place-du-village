@@ -1,5 +1,6 @@
 'use client'
 import type { ReactNode } from 'react'
+import LogoSite from '@/components/LogoSite'
 
 interface Props {
   /** Ouvre la recherche globale (la loupe). */
@@ -37,7 +38,7 @@ export default function HubTopBar({ onOpenSearch, onOpenSplash, onShareApp, onOp
         style={{ lineHeight: 0, cursor: 'pointer' }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo-la-place-v2.png" alt="La Place" style={{ height: 42, width: 'auto', objectFit: 'contain', display: 'block' }} />
+        <LogoSite style={{ height: 42, width: 'auto', objectFit: 'contain', display: 'block' }} />
       </button>
 
       {/* Bloc central : salutation + compteur + EN DIRECT */}

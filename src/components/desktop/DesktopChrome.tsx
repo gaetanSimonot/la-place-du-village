@@ -13,6 +13,7 @@ import { useAdminSession } from '@/hooks/useAdminSession'
 import { sectionVisible } from '@/lib/visibilite'
 import type { PayloadRadio } from '@/lib/radio'
 import { useTerritoire } from '@/components/TerritoireProvider'
+import LogoSite from '@/components/LogoSite'
 
 /**
  * CHÂSSIS BUREAU — en-tête + bandeau de contexte.
@@ -175,7 +176,7 @@ export default function DesktopChrome() {
         <div className="pcv-hdIn">
           <Link href="/" aria-label="La Place">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-la-place-v2.webp" alt="La Place" className="pcv-logo" />
+            <LogoSite className="pcv-logo" />
           </Link>
 
           {/* La radio, a gauche de la navigation : sur ordinateur cette barre

@@ -22,7 +22,7 @@ import { requireUser } from '@/lib/server-auth'
  * Returns : { uploadUrl, token, publicUrl, path, bucket }
  */
 
-type UploadKind = 'event-image' | 'product-image' | 'admin-edit' | 'profile-banner' | 'profile-avatar' | 'hub-hero-intro' | 'film-affiche' | 'post-media' | 'post-video' | 'moment-image' | 'moment-video' | 'radio-audio'
+type UploadKind = 'event-image' | 'product-image' | 'admin-edit' | 'profile-banner' | 'profile-avatar' | 'hub-hero-intro' | 'site-logo' | 'film-affiche' | 'post-media' | 'post-video' | 'moment-image' | 'moment-video' | 'radio-audio'
 
 const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp'])
 const VIDEO_MIME = new Set(['video/mp4', 'video/quicktime', 'video/webm'])
@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
   const size = Number(body?.size ?? 0)
   const refId = body?.refId ? String(body.refId) : null
 
-  if (!kind || !['event-image', 'product-image', 'admin-edit', 'profile-banner', 'profile-avatar', 'hub-hero-intro', 'film-affiche', 'post-media', 'post-video', 'moment-image', 'moment-video', 'radio-audio'].includes(kind)) {
+  if (!kind || !['event-image', 'product-image', 'admin-edit', 'profile-banner', 'profile-avatar', 'hub-hero-intro', 'site-logo', 'film-affiche', 'post-media', 'post-video', 'moment-image', 'moment-video', 'radio-audio'].includes(kind)) {
     return NextResponse.json({ error: 'kind invalide' }, { status: 400 })
   }
 
@@ -149,6 +149,15 @@ export async function POST(req: NextRequest) {
     }
     bucket = 'avatars'
     path = `hub/hero-intro.${extFromMime(mimeType)}`
+  } else if (kind === 'site-logo') {
+    // Logo du site (barres du haut), réglé dans /admin/hub-carousel.
+    // Admin uniquement. Nom aléatoire : un nouveau logo a une nouvelle
+    // adresse, aucun téléphone ne garde l'ancien en cache.
+    if (!ctx.isAdmin) {
+      return NextResponse.json({ error: 'Admin uniquement' }, { status: 403 })
+    }
+    bucket = 'avatars'
+    path = `hub/logo-${randomName()}.${extFromMime(mimeType)}`
   } else if (kind === 'film-affiche') {
     // Affiche d'un film. Réservée à qui administre un cinéma — sinon
     // n'importe quel compte pourrait déposer des images dans ce dossier.

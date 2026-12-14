@@ -26,6 +26,7 @@ import Curseur from '@/components/admin/Curseur'
 import { SECTIONS_VILLAGE, ORDRE_DEFAUT, parseOrdre, garderOrdreEnCache, type SectionVillage } from '@/lib/villageOrdre'
 import { THEMES_SAISONNIERS, CLE_THEME, CLE_BANDEAU, parseTheme, parseBandeau, type ThemeSaisonnier } from '@/lib/themeSaisonnier'
 import { appliquerTheme, appliquerBandeau } from '@/components/BandeauSaisonnier'
+import LogoSiteAdmin from '@/components/admin/LogoSiteAdmin'
 
 interface EnrichedSlot extends FeaturedSlotRow {
   title?: string
@@ -76,6 +77,7 @@ const CHAMP = { width: '100%', padding: '9px 10px', borderRadius: 9, border: '1.
  */
 const CLE_GROUPES = 'pdv-admin-hub-groupes'
 const GROUPES = [
+  { id: 'logo',      ordre: 2,  titre: 'Logo du site',          sous: 'Le logo des barres du haut' },
   { id: 'theme',     ordre: 5,  titre: 'Thème saisonnier',      sous: 'Décor de saison sur toute l’app (Halloween…)' },
   { id: 'entree',   ordre: 10, titre: 'Entrée de l’app',      sous: 'Écran d’accueil, page d’arrivée, splashs de l’offre Habitant' },
   { id: 'village',   ordre: 20, titre: 'Page Village',         sous: 'Ordre des sections, héros, effets visuels' },
@@ -861,6 +863,10 @@ export default function AdminHubCarousel() {
         <EnTeteGroupe key={g.id} titre={g.titre} sous={g.sous} ordre={g.ordre}
           ouvert={!!ouverts[g.id]} onBascule={() => basculer(g.id)} />
       ))}
+
+      <Bloc ordre={3} visible={!!ouverts.logo}>
+        <LogoSiteAdmin />
+      </Bloc>
 
       <Bloc ordre={6} visible={!!ouverts.theme}>
       {/* Thème saisonnier : un bandeau de saison au-dessus de la barre du bas,

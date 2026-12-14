@@ -38,6 +38,7 @@ import MeteoRaccourci from '@/components/village/MeteoRaccourci'
 import { retenirApercu } from '@/lib/apercuEvenement'
 import { useThemeSaisonnier } from '@/components/BandeauSaisonnier'
 import { FOND_VILLAGE_THEME } from '@/lib/themeSaisonnier'
+import LogoSite from '@/components/LogoSite'
 
 interface VillagePost extends PostData {
   likeCount: number
@@ -162,7 +163,7 @@ export default function VillageView({ onOpenProfil, onOpenSplash, onOpenAgendaTo
           style={{ lineHeight: 0, cursor: 'pointer' }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-la-place-v2.webp" alt="La Place" style={{ height: 38, width: 'auto', objectFit: 'contain', display: 'block' }} />
+          <LogoSite style={{ height: 38, width: 'auto', objectFit: 'contain', display: 'block' }} />
         </button>
         {/* La radio : meme bouton que partout, le son suit d'une page a
             l'autre. Le composant decide seul s'il se pose. */}

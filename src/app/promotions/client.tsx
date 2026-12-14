@@ -26,6 +26,7 @@ import BottomNavBar from '@/components/BottomNavBar'
 import { shareLink } from '@/lib/share'
 import { ecranBureau } from '@/lib/bureau'
 import RadioPastille from '@/components/RadioPastille'
+import LogoSite from '@/components/LogoSite'
 
 interface Promotion {
   id: string
@@ -323,7 +324,7 @@ export default function PromotionsClient() {
           style={{ lineHeight: 0, cursor: 'pointer' }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-la-place-v2.webp" alt="La Place" style={{ height: 38, width: 'auto', objectFit: 'contain', display: 'block' }} />
+          <LogoSite style={{ height: 38, width: 'auto', objectFit: 'contain', display: 'block' }} />
         </button>
         <div className="ml-auto flex shrink-0 items-center gap-1.5">
           <RadioPastille />
