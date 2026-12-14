@@ -153,7 +153,7 @@ export default function SupportConversationClient({ convId, mode }: Props) {
   // Texte du header
   const headerTitle = mode === 'admin'
     ? (otherUser?.display_name || otherUser?.email || 'Utilisateur')
-    : 'Équipe La Place du Village'
+    : 'Équipe La Place'
   const headerSubtitle = mode === 'admin'
     ? (otherUser?.email ?? '')
     : 'Support — on te répond au plus vite'

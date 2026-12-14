@@ -174,7 +174,7 @@ export default function MonCinemaClient() {
       <Coquille titre="Mon cinéma">
         <Message
           titre="Module non accordé"
-          texte="Cet espace s’ouvre quand la fiche est revendiquée, l’abonnement Pro actif et le module Cinéma accordé par La Place du Village."
+          texte="Cet espace s’ouvre quand la fiche est revendiquée, l’abonnement Pro actif et le module Cinéma accordé par La Place."
         />
       </Coquille>
     )
@@ -325,7 +325,7 @@ export default function MonCinemaClient() {
       <div className="px-4 pt-4">
         <h2 className="m-0 mb-2 font-title text-[20px] leading-tight">Programmation</h2>
         {parJour.length === 0 ? (
-          <Message titre="Aucune séance" texte="Ajoutez votre première séance pour qu’elle apparaisse sur La Place du Village." />
+          <Message titre="Aucune séance" texte="Ajoutez votre première séance pour qu’elle apparaisse sur La Place." />
         ) : parJour.map(([date, liste]) => (
           <div key={date} className="mb-3">
             <div style={{ padding: '11px 14px', fontSize: 12.5, fontWeight: 700, color: '#1A1209', background: '#F7F1E6', borderBottom: '1px solid #F0EAE0', borderRadius: '12px 12px 0 0' }}>

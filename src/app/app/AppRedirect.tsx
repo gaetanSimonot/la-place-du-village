@@ -135,7 +135,7 @@ export default function AppRedirect() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 11, justifyContent: 'center', marginBottom: 18 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.png" alt="" width={40} height={40} style={{ borderRadius: 10 }} />
-          <span style={{ fontFamily: 'var(--font-dm-serif), Georgia, serif', fontSize: 20, color: INK }}>La Place du Village</span>
+          <span style={{ fontFamily: 'var(--font-dm-serif), Georgia, serif', fontSize: 20, color: INK }}>La Place</span>
         </div>
 
         <div style={{ background: '#fff', borderRadius: 22, boxShadow: '0 10px 36px rgba(46,33,26,0.10)', padding: '22px 20px' }}>

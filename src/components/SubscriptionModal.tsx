@@ -83,7 +83,7 @@ const PLAN_DATA: Record<PlanId, PlanInfo> = {
         'Annonces illimitées',
         'Partagez vos moments « En ce moment » en page d’accueil (vidéo ou photo, 24h)',
         'Création d’événements accélérée grâce à l’assistance IA',
-        'Publication d’articles dans l’hebdo La Place du Village',
+        'Publication d’articles dans l’hebdo La Place',
       ],
     }],
     idealFor: 'Les habitants engagés qui publient régulièrement, profitent des bons plans locaux et souhaitent contribuer davantage à la vie du territoire.',
@@ -229,7 +229,7 @@ export default function SubscriptionModal({ context, onClose, currentPlan = 'bas
             <div style={{ width: 44, height: 4, borderRadius: 2, background: 'rgba(255,255,255,0.4)', margin: '0 auto 16px' }} />
             <div style={{ textAlign: 'center' }}>
               <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.22em', opacity: 0.85, textTransform: 'uppercase' }}>
-                La Place du Village
+                La Place
               </div>
               <h2 style={{ margin: '8px 0 0', fontFamily: SERIF, fontSize: 24, lineHeight: 1.15, letterSpacing: '-0.01em' }}>
                 {hero}

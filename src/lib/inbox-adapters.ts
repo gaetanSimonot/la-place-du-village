@@ -133,7 +133,7 @@ const supportAdapter: InboxAdapter = {
       source:      'support' as const,
       title:       c.subject ?? 'Ticket support',
       subtitle:    null,
-      otherName:   'Équipe La Place du Village',
+      otherName:   'Équipe La Place',
       otherAvatar: null,
       lastMessage: c.last_message ? { content: c.last_message.content, createdAt: c.last_message.created_at } : null,
       unreadCount: c.unread_count ?? 0,

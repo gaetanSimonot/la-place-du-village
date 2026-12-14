@@ -96,7 +96,7 @@ async function copier(texte: string) {
 }
 
 async function partager(texte: string) {
-  const t = `${texte}\n\n— Assistant Village, La Place du Village`
+  const t = `${texte}\n\n— Assistant Village, La Place`
   try {
     if (navigator.share) { await navigator.share({ text: t }); return }
     await navigator.clipboard.writeText(t)
@@ -720,7 +720,7 @@ export default function AssistantChat({ question, dicter, onClose }: {
             </p>
             <p className="m-0 mt-1.5" style={{ fontSize: 12.5, lineHeight: 1.45, color: '#5A4C3E' }}>
               {quotaEpuise === 'jour'
-                ? 'Il revient demain. Le reste de La Place du Village est toujours là.'
+                ? 'Il revient demain. Le reste de La Place est toujours là.'
                 : 'Avec Habitant, profitez pleinement de l’assistant et des avantages chez les commerçants du secteur.'}
             </p>
             {quotaEpuise !== 'jour' && (

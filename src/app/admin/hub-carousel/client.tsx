@@ -940,7 +940,7 @@ export default function AdminHubCarousel() {
               </div>
               <div style={{ fontSize: 11, color: '#7A6A5A', marginTop: 2 }}>
                 Affiche en première position du carrousel. Click = ouvre la modale
-                « C&apos;est quoi La Place du Village ? ».
+                « C&apos;est quoi La Place ? ».
               </div>
             </div>
           </label>

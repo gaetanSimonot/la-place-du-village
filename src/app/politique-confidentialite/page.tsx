@@ -15,10 +15,11 @@ export default function PolitiqueConfidentialitePage() {
 
       <LegalSection title="Responsable du traitement">
         <LegalP>
-          Le responsable du traitement des données est l&apos;éditeur de La Place du Village. Pour
-          toute demande relative à tes données personnelles (accès, rectification, suppression,
-          portabilité, opposition), utilise le <a href="/support" className="font-bold text-primary underline">formulaire
-          de contact intégré</a>.
+          Le responsable du traitement des données est l&apos;éditeur de La Place, Cévennes Créative,
+          Gaëtan Simonot EI (coordonnées dans les <a href="/mentions-legales" className="font-bold text-primary underline">mentions
+          légales</a>). Pour toute demande relative à tes données personnelles (accès, rectification,
+          suppression, portabilité, opposition), utilise le <a href="/support" className="font-bold text-primary underline">formulaire
+          de contact intégré</a> ou écris à gaetan.simonot@gmail.com.
         </LegalP>
       </LegalSection>
 

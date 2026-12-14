@@ -239,7 +239,7 @@ export default function RadioClient() {
         <button onClick={() => router.push('/?tab=village')}
           className="min-w-0 truncate border-none bg-transparent p-0 text-left"
           style={{ fontSize: 14, fontWeight: 600, letterSpacing: '-.01em', color: 'var(--gris)' }}>
-          La Place du Village
+          La Place
         </button>
         <a href={RADIO.site} target="_blank" rel="noopener noreferrer"
           className="ml-auto flex flex-none items-center gap-2 rounded-full no-underline"

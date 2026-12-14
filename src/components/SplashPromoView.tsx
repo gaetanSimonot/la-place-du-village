@@ -32,7 +32,7 @@ const CONTENT: Record<SplashPromoVariantId, {
   decouverte: {
     img: '/splash/splash-decouverte.webp',
     alt: 'La Place du Village',
-    title: 'Profitez encore plus de La Place du Village',
+    title: 'Profitez encore plus de La Place',
     body: 'Bons plans, privilèges Habitant et plus de possibilités pour participer à la vie locale.',
     caption: 'Le prix d’un gros café.',
   },
@@ -47,7 +47,7 @@ const CONTENT: Record<SplashPromoVariantId, {
   soutien: {
     img: '/splash/splash-soutien.webp',
     alt: 'Ensemble, soutenons notre village',
-    title: 'La Place du Village vous est utile ?',
+    title: 'La Place vous est utile ?',
     body: 'Pour le prix d’un gros café par mois, soutenez un service local indépendant et profitez de tous les privilèges Habitant.',
     caption: 'Sans engagement.',
   },

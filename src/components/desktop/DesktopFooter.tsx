@@ -60,7 +60,7 @@ export default function DesktopFooter() {
     <footer className="pcv-only pcv-ft">
       <div className="pcv-ftIn">
         <div className="pcv-ftMark">
-          La Place du Village
+          La Place
           <p>
             Ce qui se passe autour de Ganges : les événements, les commerces,
             les producteurs, les bons plans et les annonces des habitants.
@@ -73,7 +73,7 @@ export default function DesktopFooter() {
       </div>
 
       <div className="pcv-ftLegal">
-        <span>© {new Date().getFullYear()} La Place du Village</span>
+        <span>© {new Date().getFullYear()} La Place</span>
         <span>Ganges et ses alentours · Hérault</span>
       </div>
     </footer>

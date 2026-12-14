@@ -176,11 +176,11 @@ export default function AppInfoModal({ onClose }: { onClose: () => void }) {
     {
       id: 'about',
       icon: <IconAbout />, tint: T.primaryLight, color: T.primary,
-      title: "C'est quoi La Place du Village ?",
+      title: "C'est quoi La Place ?",
       body: (
         <>
           <InfoP>
-            La Place du Village, c&apos;est le bouche-à-oreille local…{' '}
+            La Place, c&apos;est le bouche-à-oreille local…{' '}
             <strong style={{ color: T.texte, fontWeight: 800 }}>tout bien organisé</strong>.
           </InfoP>
           <InfoP>
@@ -335,7 +335,7 @@ export default function AppInfoModal({ onClose }: { onClose: () => void }) {
       body: (
         <>
           <InfoP>
-            La Place du Village est une application communautaire locale permettant aux
+            La Place est une application communautaire locale permettant aux
             habitants, associations, commerces, producteurs et acteurs du territoire de
             partager informations, événements, annonces et initiatives locales.
           </InfoP>
@@ -446,7 +446,7 @@ export default function AppInfoModal({ onClose }: { onClose: () => void }) {
             fontFamily: 'var(--font-display), Georgia, serif',
             fontSize: 24, color: T.primary, letterSpacing: '-0.01em', lineHeight: 1.0,
           }}>
-            La Place du Village
+            La Place
           </h2>
           <div style={{ width: 36, height: 3, borderRadius: 999, backgroundColor: T.accent, margin: '8px auto 8px' }} />
           <p style={{

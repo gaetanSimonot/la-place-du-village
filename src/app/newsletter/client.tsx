@@ -43,8 +43,8 @@ export default function NewsletterClient() {
           </h1>
           <p className="mt-2 max-w-xs text-[14px] leading-relaxed text-texte-doux">
             {action === 'subscribe'
-              ? 'Tu recevras chaque semaine le meilleur de La Place du Village : events, annonces et actus du village.'
-              : 'Tu ne recevras plus la newsletter. À bientôt sur La Place du Village !'}
+              ? 'Tu recevras chaque semaine le meilleur de La Place : events, annonces et actus du village.'
+              : 'Tu ne recevras plus la newsletter. À bientôt sur La Place !'}
           </p>
         </>
       )}
@@ -58,7 +58,7 @@ export default function NewsletterClient() {
       )}
 
       <Link href="/" className="mt-7 rounded-2xl bg-primary px-8 py-3 text-[14px] font-bold text-white">
-        Aller à La Place du Village
+        Aller à La Place
       </Link>
     </div>
   )

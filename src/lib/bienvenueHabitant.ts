@@ -56,7 +56,7 @@ export async function envoyerBienvenueHabitant(userId: string, test?: { email: s
     // Pas de target_type : sa colonne a une contrainte CHECK, un nouveau
     // type y serait refusé en silence. La destination se règle par `type`
     // dans notifRouting.
-    await notifyUser(userId, { type: 'bienvenue_habitant', actor_name: 'La Place du Village' })
+    await notifyUser(userId, { type: 'bienvenue_habitant', actor_name: 'La Place' })
     res.notif = true
   } catch {
     // Jamais bloquant pour l'appelant.

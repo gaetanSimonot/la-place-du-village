@@ -5,7 +5,7 @@ import { supabaseAdmin } from '@/lib/supabase-admin'
 
 export const dynamic = 'force-dynamic'
 
-const OG_DESC = 'Vous lisez les nouvelles du village. Pourquoi ne pas les écrire ? Le Journal hebdo de La Place du Village.'
+const OG_DESC = 'Vous lisez les nouvelles du village. Pourquoi ne pas les écrire ? Le Journal hebdo de La Place.'
 
 export const metadata = {
   title: 'Journal du Village — La Place',

@@ -140,7 +140,7 @@ function IosInstallModal({ onClose, onAlreadyInstalled }: { onClose: () => void;
         <div style={{ width: 44, height: 4, borderRadius: 2, backgroundColor: '#D1CCC4', margin: '8px auto 16px' }} />
 
         <h2 style={{ margin: '0 0 6px', fontSize: 17, fontWeight: 800, color: '#1A1209', textAlign: 'center' }}>
-          Installer La Place du Village
+          Installer La Place
         </h2>
         <p style={{ margin: '0 0 18px', fontSize: 13, color: '#7A6A5A', textAlign: 'center', lineHeight: 1.5 }}>
           Ajoutez l&apos;app à votre écran d&apos;accueil pour un accès direct, en plein écran.

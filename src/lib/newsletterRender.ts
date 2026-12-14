@@ -311,7 +311,7 @@ export async function renderNewsletterBody(blocks: NewsletterBlock[], terr: stri
 export function renderInviteBody(invite: { titre: string; message: string; imageUrl?: string | null }): string {
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td align="center">
     ${invite.imageUrl ? `<img src="${esc(invite.imageUrl)}" alt="" width="514" style="display:block;width:100%;border-radius:12px;margin-bottom:16px;border:0"/>` : ''}
-    <div style="font-family:${TITRE};font-size:24px;letter-spacing:-0.6px;font-weight:bold;color:#2D5A3D;margin-bottom:10px;mso-line-height-rule:exactly;line-height:30px">${esc(invite.titre || 'La Place du Village')}</div>
+    <div style="font-family:${TITRE};font-size:24px;letter-spacing:-0.6px;font-weight:bold;color:#2D5A3D;margin-bottom:10px;mso-line-height-rule:exactly;line-height:30px">${esc(invite.titre || 'La Place')}</div>
     <div style="text-align:left">${textHtml(invite.message || '')}</div>
   </td></tr></table>`
 }
@@ -343,7 +343,7 @@ ${innerHtml}
 </td></tr>
 <tr><td align="center" style="padding:16px 8px" class="p">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
-<tr><td align="center" style="font-family:${TEXTE};font-size:11px;font-weight:bold;mso-line-height-rule:exactly;line-height:18px"><a href="${SITE}" style="color:#2D5A3D;text-decoration:none">La Place du Village</a></td></tr>
+<tr><td align="center" style="font-family:${TEXTE};font-size:11px;font-weight:bold;mso-line-height-rule:exactly;line-height:18px"><a href="${SITE}" style="color:#2D5A3D;text-decoration:none">La Place</a></td></tr>
 <tr><td align="center" style="font-family:${TEXTE};font-size:11px;color:#6B5C4C;mso-line-height-rule:exactly;line-height:18px">${footerHtml}</td></tr>
 </table>
 </td></tr>

@@ -125,7 +125,7 @@ export async function POST(
     .eq('user_id', ctx.userId)
     .maybeSingle()
 
-  const actorName = senderProfile?.display_name || ctx.email || (ctx.isAdmin ? 'Équipe La Place du Village' : 'Un utilisateur')
+  const actorName = senderProfile?.display_name || ctx.email || (ctx.isAdmin ? 'Équipe La Place' : 'Un utilisateur')
 
   if (ctx.isAdmin) {
     // Admin → user. Si conv.user_id est null (user supprimé), on skip
@@ -134,7 +134,7 @@ export async function POST(
     if (conv.user_id) {
       await notifyUser(conv.user_id, {
         type:        'support_message',
-        actor_name:  'Équipe La Place du Village',
+        actor_name:  'Équipe La Place',
         target_type: 'support_conversation',
         target_id:   convId,
       })

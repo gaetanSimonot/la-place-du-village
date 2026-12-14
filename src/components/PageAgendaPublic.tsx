@@ -94,7 +94,7 @@ export default function PageAgendaPublic({ titre, resume, evenements, total, sou
       <header className={ordinateur ? 'pcv-hide' : undefined} style={{ position: 'sticky', top: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, background: '#fff', padding: '8px 12px', paddingTop: 'max(8px, env(safe-area-inset-top, 8px))', borderBottom: '1px solid #EDE8E0', boxShadow: '0 2px 10px rgba(0,0,0,0.06)' }}>
         <Link href="/" aria-label="La Place, accueil" style={{ lineHeight: 0 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-topbar.webp" alt="La Place" style={{ height: 38, width: 'auto', objectFit: 'contain', display: 'block' }} />
+          <img src="/logo-la-place.webp" alt="La Place" style={{ height: 38, width: 'auto', objectFit: 'contain', display: 'block' }} />
         </Link>
         <PartagerPage titre={titre} />
       </header>
@@ -258,7 +258,7 @@ export function SqueletteAgendaPublic() {
     <main className="min-h-[100dvh] bg-creme font-inter" style={{ paddingBottom: `calc(${NAV_H + 24}px + env(safe-area-inset-bottom))` }} aria-busy="true">
       <header style={{ position: 'sticky', top: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, background: '#fff', padding: '8px 12px', paddingTop: 'max(8px, env(safe-area-inset-top, 8px))', borderBottom: '1px solid #EDE8E0', boxShadow: '0 2px 10px rgba(0,0,0,0.06)' }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo-topbar.webp" alt="La Place" style={{ height: 38, width: 'auto', objectFit: 'contain', display: 'block' }} />
+        <img src="/logo-la-place.webp" alt="La Place" style={{ height: 38, width: 'auto', objectFit: 'contain', display: 'block' }} />
         <div style={{ width: 92, height: 34, borderRadius: 999, background: '#F7F1E6' }} />
       </header>
       <div className="animate-pulse px-4 pt-4">

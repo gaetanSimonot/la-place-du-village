@@ -67,7 +67,7 @@ export default function PostCard({
           ? `${window.location.origin}${authorHref ?? `/profil/${post.user_id}`}`
           : '')
     const text = post.texte.length > 120 ? `${post.texte.slice(0, 120)}…` : post.texte
-    const data: ShareData = { title: 'La Place du Village', text, url }
+    const data: ShareData = { title: 'La Place', text, url }
     try {
       if (typeof navigator !== 'undefined' && navigator.share && navigator.canShare?.(data)) {
         await navigator.share(data)

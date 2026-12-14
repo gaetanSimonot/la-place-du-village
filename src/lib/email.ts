@@ -4,7 +4,7 @@
  * Expéditeur sur le domaine vérifié laplaceduvillage.app.
  */
 
-const FROM = process.env.NEWSLETTER_FROM ?? 'La Place du Village <lettre@laplaceduvillage.app>'
+const FROM = process.env.NEWSLETTER_FROM ?? 'La Place <lettre@laplaceduvillage.app>'
 const SITE = 'https://laplaceduvillage.app'
 
 interface Mail { to: string; subject: string; html: string; headers?: Record<string, string> }
@@ -97,7 +97,7 @@ export function renderEmail(opts: { titre?: string; bodyHtml: string; cta?: { hr
   return `<!DOCTYPE html><html><body style="margin:0;background:#FBF7F0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#2C1810">
   <div style="max-width:560px;margin:0 auto;padding:24px 16px">
     <div style="text-align:center;padding:6px 0 18px">
-      <a href="${SITE}" style="font-size:20px;font-weight:800;color:#2D5A3D;text-decoration:none">La Place du Village</a>
+      <a href="${SITE}" style="font-size:20px;font-weight:800;color:#2D5A3D;text-decoration:none">La Place</a>
     </div>
     <div style="background:#fff;border:1px solid #EAE2D6;border-radius:16px;padding:24px">
       ${opts.titre ? `<h1 style="margin:0 0 14px;font-size:20px;color:#1A1209">${esc(opts.titre)}</h1>` : ''}

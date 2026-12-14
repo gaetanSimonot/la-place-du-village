@@ -236,7 +236,7 @@ export default function CinemaClient() {
         <button onClick={() => router.push('/?tab=village')}
           className="min-w-0 truncate border-none bg-transparent p-0 text-left"
           style={{ fontSize: 14, fontWeight: 600, letterSpacing: '-.01em', color: 'var(--uni-ink)' }}>
-          La Place du Village
+          La Place
         </button>
         {/* Les villes desservies. En agrégé on les montre TOUTES : c'est ce
             qui dit, sans un mot de plus, que la page couvre plusieurs salles
@@ -401,7 +401,7 @@ export default function CinemaClient() {
             style={{ border: '3px solid rgba(157,207,238,.2)', borderTopColor: 'var(--uni-accent)' }} />
         </div>
       ) : !salles.length ? (
-        <Vide texte="Aucune salle n’a encore rejoint La Place du Village." />
+        <Vide texte="Aucune salle n’a encore rejoint La Place." />
       ) : onglet === 'films' ? (
         <>
           <Titre texte="À l'affiche" compteur={filmsAffiche.length} />

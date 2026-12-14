@@ -25,7 +25,7 @@ self.addEventListener('push', (event: PushEvent) => {
     payload = { body: event.data?.text() }
   }
 
-  const title = payload.title || 'La Place du Village'
+  const title = payload.title || 'La Place'
   const url = payload.url || '/'
 
   event.waitUntil(

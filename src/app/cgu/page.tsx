@@ -7,7 +7,8 @@ export default function CguPage() {
       <LegalSection title="Objet">
         <LegalP>
           Les présentes Conditions générales d&apos;utilisation (« CGU ») régissent l&apos;accès et
-          l&apos;usage de l&apos;application <strong>La Place du Village</strong>. En utilisant
+          l&apos;usage de l&apos;application <strong>La Place</strong>, éditée par Cévennes Créative, Gaëtan Simonot EI (voir les{' '}
+          <a href="/mentions-legales" className="font-bold text-primary underline">mentions légales</a>). En utilisant
           l&apos;application, tu acceptes ces CGU sans réserve.
         </LegalP>
       </LegalSection>
@@ -42,7 +43,7 @@ export default function CguPage() {
           'En être l\'auteur ou disposer des droits nécessaires.',
           'Que ton contenu n\'enfreint aucun droit d\'auteur, droit à l\'image, droit des marques.',
           'Qu\'il ne contient rien d\'illégal, diffamatoire, haineux, frauduleux, raciste, sexiste, pornographique ou contraire à l\'ordre public.',
-          'Accorder à La Place du Village une licence non exclusive de diffusion au sein de la plateforme.',
+          'Accorder à La Place une licence non exclusive de diffusion au sein de la plateforme.',
         ]} />
         <LegalP>
           <strong>Tu restes propriétaire de tes contenus</strong> et peux les supprimer à tout
@@ -88,7 +89,7 @@ export default function CguPage() {
 
       <LegalSection title="Limitation de responsabilité">
         <LegalP>
-          La Place du Village est un service de mise en relation entre habitants. <strong>L&apos;application
+          La Place est un service de mise en relation entre habitants. <strong>L&apos;application
           ne saurait être tenue responsable :</strong>
         </LegalP>
         <LegalUL items={[

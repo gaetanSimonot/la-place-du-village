@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const media = (data.media ?? []) as Array<{ t?: string; url?: string }>
   const photo = media.find(m => m.t === 'photo' && m.url)?.url
   const imageUrl = photo ?? `${appUrl}/logo.png`
-  const description = data.corps ? data.corps.slice(0, 200) : 'Une discussion sur La Place du Village.'
+  const description = data.corps ? data.corps.slice(0, 200) : 'Une discussion sur La Place.'
 
   return {
     title: `${data.titre} — La Place Publique`,

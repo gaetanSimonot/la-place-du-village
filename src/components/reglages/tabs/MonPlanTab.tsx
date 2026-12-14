@@ -229,7 +229,7 @@ export default function MonPlanTab({ plan, isAdmin, onOpenSub, onDeleteAccount }
               style={{ borderTop: '1px solid #F0EAE0' }}
             >
               <p className="m-0 mb-2.5 pt-3">
-                La Place du Village est une application communautaire locale permettant aux habitants,
+                La Place est une application communautaire locale permettant aux habitants,
                 associations, commerces, producteurs et acteurs du territoire de partager
                 informations, événements, annonces et initiatives locales.
               </p>

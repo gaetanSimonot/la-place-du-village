@@ -60,9 +60,9 @@ function pushContentFor(p: NotifPayload): PushContent {
   const tag = p.target_id ? `${p.type}-${p.target_id}` : undefined
 
   if (/message/i.test(p.type || '')) {
-    return { title: p.actor_name || 'La Place du Village', body: notifPhrase(p), url, tag }
+    return { title: p.actor_name || 'La Place', body: notifPhrase(p), url, tag }
   }
-  return { title: 'La Place du Village', body: notifPhrase(p), url, tag }
+  return { title: 'La Place', body: notifPhrase(p), url, tag }
 }
 
 interface SubRow { id: string; endpoint: string; p256dh: string; auth: string }

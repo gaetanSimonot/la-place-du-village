@@ -405,7 +405,7 @@ export default function FavorisView({ events, onToggleFav, onOpenProducer, onOpe
             </div>
             <div className="mt-[2px] text-[11.5px] leading-snug text-texte-doux">
               {pushState === 'ios-needs-install'
-                ? "Ajoutez La Place du Village à votre écran d'accueil pour être prévenu la veille."
+                ? "Ajoutez La Place à votre écran d'accueil pour être prévenu la veille."
                 : 'Votre téléphone vous prévient la veille de vos événements favoris.'}
             </div>
           </div>

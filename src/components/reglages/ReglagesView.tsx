@@ -229,7 +229,7 @@ export default function ReglagesView() {
 
       {/* Footer simple (AdminAccess retiré pour sécurité — cf. commit notes) */}
       <div className="mt-4 flex flex-col items-center gap-2 px-4 pt-2 text-[10.5px] leading-[1.5] text-texte-tres-doux">
-        <div className="text-center">La Place du Village · version 0.1.0</div>
+        <div className="text-center">La Place · version 0.1.0</div>
       </div>
 
       {deleteOpen && (

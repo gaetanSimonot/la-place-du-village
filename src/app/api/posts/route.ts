@@ -127,7 +127,7 @@ export async function POST(req: NextRequest) {
 
     // Blase : un post publié sous une fiche est annoncé sous le nom de la
     // fiche, sinon la notification trahit l'identité personnelle.
-    let nomAffiche = prof?.display_name ?? 'La Place du Village'
+    let nomAffiche = prof?.display_name ?? 'La Place'
     if (blase) {
       const identites = await chargerIdentitesEtab(supabaseAdmin, [blase])
       const etab = identites.get(blase)

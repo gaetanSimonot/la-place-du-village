@@ -91,7 +91,8 @@ const montserrat = Montserrat({
  * Personne ne doit perdre l'app en cherchant « la place du village » pour
  * autant. L'ancien nom reste donc écrit à trois endroits que Google lit :
  * `alternateName` dans la donnée structurée (le champ prévu exactement pour
- * ça), la description, et les 150 mentions déjà présentes dans les pages.
+ * ça) et les textes invisibles (alt, aria-label). La description ne le dit
+ * plus (« anciennement… » retiré le 14/12/2026, accord avec Barcelona & Co).
  *
  * Le changement de nom affiché met plusieurs jours à passer : Google doit
  * recrawler l'accueil. Rien ne se casse entre-temps, l'ancien nom s'affiche.
@@ -101,7 +102,7 @@ const NOM_HISTORIQUE = 'La Place du Village'
 
 export const metadata: Metadata = {
   title: NOM,
-  description: `Les événements, commerces et annonces autour de Ganges (Hérault). ${NOM}, anciennement ${NOM_HISTORIQUE}.`,
+  description: 'Les événements, commerces et annonces autour de Ganges (Hérault).',
   applicationName: NOM,
   manifest: '/manifest.json',
   metadataBase: new URL('https://laplaceduvillage.app'),
@@ -116,7 +117,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: NOM,
     siteName: NOM,
-    description: `Les événements, commerces et annonces autour de Ganges (Hérault). ${NOM}, anciennement ${NOM_HISTORIQUE}.`,
+    description: 'Les événements, commerces et annonces autour de Ganges (Hérault).',
     url: 'https://laplaceduvillage.app',
     locale: 'fr_FR',
     type: 'website',
@@ -145,7 +146,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: NOM,
-    description: `Les événements, commerces et annonces autour de Ganges (Hérault). ${NOM}, anciennement ${NOM_HISTORIQUE}.`,
+    description: 'Les événements, commerces et annonces autour de Ganges (Hérault).',
     images: ['/og/tout-est-la.jpg'],
   },
   appleWebApp: {

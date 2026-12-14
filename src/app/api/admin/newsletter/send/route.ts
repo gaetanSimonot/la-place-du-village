@@ -83,7 +83,7 @@ export async function POST(req: NextRequest) {
   const mails = (recips ?? []).filter(r => r.email).map(r => ({
     to: r.email as string,
     subject,
-    html: wrapNewsletter(body + subscribeButton(String(r.newsletter_token)), 'Tu reçois ce message car tu as un compte La Place du Village.'),
+    html: wrapNewsletter(body + subscribeButton(String(r.newsletter_token)), 'Tu reçois ce message car tu as un compte La Place.'),
   }))
   if (mails.length === 0) return NextResponse.json({ sent: 0, total: 0 })
 

@@ -121,7 +121,7 @@ const NOTIF_VISUAL: Record<NotifType, NotifVisual> = {
   friend_request_received:{ bg: '#E8F2EB', color: '#2D5A3D', icon: ICONS.star,     label: n => `${n.actor_name ?? 'Quelqu\'un'} t'a envoyé une demande d'ami` },
   friend_request_accepted:{ bg: '#E8F2EB', color: '#2D5A3D', icon: ICONS.check,    label: n => `${n.actor_name ?? 'Quelqu\'un'} a accepté ta demande d'ami` },
   friend_message:         { bg: '#E8EEF7', color: '#3A5BC7', icon: ICONS.chat,     label: n => `${n.actor_name ?? 'Un ami'} t'a envoyé un message` },
-  post_broadcast:         { bg: '#FFF0E5', color: '#C84B2F', icon: ICONS.megaphone, label: n => `📣 ${n.actor_name ?? 'La Place du Village'} a publié` },
+  post_broadcast:         { bg: '#FFF0E5', color: '#C84B2F', icon: ICONS.megaphone, label: n => `📣 ${n.actor_name ?? 'La Place'} a publié` },
 }
 
 function relativeDate(iso: string): string {

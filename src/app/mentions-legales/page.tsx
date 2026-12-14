@@ -3,18 +3,24 @@ import LegalPageLayout, { LegalSection, LegalP } from '@/components/legal/LegalP
 
 export default function MentionsLegalesPage() {
   return (
-    <LegalPageLayout title="Mentions légales" updated="22 mai 2026">
+    <LegalPageLayout title="Mentions légales" updated="14 décembre 2026">
       <LegalSection title="Éditeur de l'application">
         <LegalP>
-          <strong>La Place du Village</strong> est une application communautaire locale, mise à
-          disposition gratuitement pour les habitants, associations, commerces, producteurs et
-          acteurs du territoire.
+          <strong>La Place</strong> est une application communautaire locale destinée aux
+          habitants, associations, commerces, producteurs et acteurs du territoire. Son usage
+          de base est gratuit ; certaines offres (Habitant, Partenaire) sont payantes.
         </LegalP>
         <LegalP>
-          Pour toute demande relative à l&apos;éditeur, à un signalement, ou à une question
-          technique, utilise le <a href="/support" className="font-bold text-primary underline">formulaire de
-          contact intégré à l&apos;application</a> — aucune adresse personnelle n&apos;est publiée
-          ici par souci de protection de la vie privée des contributeurs.
+          Éditeur : <strong>Cévennes Créative</strong>, Gaëtan Simonot EI<br />
+          SIREN 823 113 782, 120 avenue des Deux Ponts, 34190 Cazilhac<br />
+          Téléphone : 07 83 04 52 67 — E-mail :{' '}
+          <a href="mailto:gaetan.simonot@gmail.com" className="font-bold text-primary underline">gaetan.simonot@gmail.com</a><br />
+          Directeur de la publication : Gaëtan Simonot
+        </LegalP>
+        <LegalP>
+          Pour un signalement ou une question technique, tu peux aussi utiliser le{' '}
+          <a href="/support" className="font-bold text-primary underline">formulaire de
+          contact intégré à l&apos;application</a>.
         </LegalP>
       </LegalSection>
 
@@ -39,13 +45,13 @@ export default function MentionsLegalesPage() {
         </LegalP>
         <LegalP>
           La marque, les visuels d&apos;interface, le code source et les illustrations propres à
-          La Place du Village sont protégés et ne peuvent être réutilisés sans autorisation.
+          La Place sont protégés et ne peuvent être réutilisés sans autorisation.
         </LegalP>
       </LegalSection>
 
       <LegalSection title="Limitation de responsabilité">
         <LegalP>
-          La Place du Village est un outil de mise en relation locale. <strong>L&apos;application
+          La Place est un outil de mise en relation locale. <strong>L&apos;application
           ne saurait être tenue responsable</strong> des contenus publiés par les utilisateurs,
           des échanges entre eux, des transactions privées, ni de l&apos;exactitude des
           informations diffusées par des tiers (événements, horaires, prix, descriptions).

@@ -257,7 +257,7 @@ function ReelSlide({
     if (r && r.ok) { const d = await r.json(); setLiked(d.liked); setLikes(d.likes) }
   }
 
-  const share = () => shareLink({ title: 'En ce moment', text: m.legende ?? 'Un moment sur La Place du Village', url: `${typeof window !== 'undefined' ? window.location.origin : ''}/en-ce-moment?m=${m.id}` })
+  const share = () => shareLink({ title: 'En ce moment', text: m.legende ?? 'Un moment sur La Place', url: `${typeof window !== 'undefined' ? window.location.origin : ''}/en-ce-moment?m=${m.id}` })
 
   const openAuthor = () => router.push(`/profil/${m.auteur_id}?tab=reels`)
 

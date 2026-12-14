@@ -879,7 +879,7 @@ export default function HomePage() {
    */
   const partagerApp = useCallback(async () => {
     const url = 'https://laplaceduvillage.app/app'
-    const titre = 'La Place du Village'
+    const titre = 'La Place'
     const texte = 'Tout ce qui se passe autour de Ganges — événements, commerces, bons plans.'
     trackEvent('partage_app', { source: 'topbar' })
     if (typeof navigator !== 'undefined' && navigator.share) {
@@ -2115,7 +2115,7 @@ export default function HomePage() {
                     style={{ border: 'none', background: 'none', padding: 0, lineHeight: 0, cursor: 'pointer', flexShrink: 0 }}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/logo-topbar.webp" alt="La Place" style={{ height: 38, width: 'auto', objectFit: 'contain', display: 'block' }} />
+                    <img src="/logo-la-place.webp" alt="La Place" style={{ height: 38, width: 'auto', objectFit: 'contain', display: 'block' }} />
                   </button>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
                     {/* La radio. Le composant decide seul s'il se pose :

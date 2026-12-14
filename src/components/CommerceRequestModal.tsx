@@ -150,7 +150,7 @@ function KindPicker({ onPick }: { onPick: (k: Kind) => void }) {
         Référencer
       </h2>
       <p style={{ margin: '0 0 18px', fontSize: 13, color: '#7A6A5A' }}>
-        Que voulez-vous ajouter à La Place du Village&nbsp;?
+        Que voulez-vous ajouter à La Place&nbsp;?
       </p>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <button

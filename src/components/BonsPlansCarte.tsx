@@ -280,7 +280,7 @@ export function ListeBonsPlans({ promos, chargement, favIds, onFavori, onLocalis
                     onClick={e => {
                       e.stopPropagation()
                       shareLink({
-                        title: `${p.title} — La Place du Village`,
+                        title: `${p.title} — La Place`,
                         text:  `${p.title}${p.etablissement ? ' chez ' + p.etablissement.nom : ''}`,
                         url:   `https://laplaceduvillage.app/promotions?id=${p.id}`,
                       })

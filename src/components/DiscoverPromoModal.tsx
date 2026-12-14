@@ -76,7 +76,7 @@ export default function DiscoverPromoModal({
               type="button"
               aria-label="Partager ce bon plan"
               onClick={() => shareLink({
-                title: `${promo.title} — La Place du Village`,
+                title: `${promo.title} — La Place`,
                 text:  `${promo.title}${promo.etablissement ? ' chez ' + promo.etablissement.nom : ''}`,
                 url:   `https://laplaceduvillage.app/promotions?id=${promo.id}`,
               })}

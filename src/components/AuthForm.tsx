@@ -194,7 +194,7 @@ export default function AuthForm({ returnTo = '/', title = 'Connexion', compact 
         </span>
         <span>
           <span style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#2C1810' }}>Ne ratez plus rien autour de chez vous</span>
-          <span style={{ display: 'block', fontSize: 11.5, color: '#8A8A8A', lineHeight: 1.45, marginTop: 2 }}>Une fois par semaine, le meilleur de La Place du Village : nouveaux events, annonces à ne pas manquer, actus du village.</span>
+          <span style={{ display: 'block', fontSize: 11.5, color: '#8A8A8A', lineHeight: 1.45, marginTop: 2 }}>Une fois par semaine, le meilleur de La Place : nouveaux events, annonces à ne pas manquer, actus du village.</span>
         </span>
       </button>
 

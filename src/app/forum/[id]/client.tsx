@@ -176,7 +176,7 @@ export default function TopicClient({ id }: { id: string }) {
   function shareTopic() {
     shareLink({
       title: topic?.titre ?? 'La Place Publique',
-      text: 'Une discussion sur La Place du Village',
+      text: 'Une discussion sur La Place',
       url: `https://laplaceduvillage.app/forum/${id}`,
     })
   }

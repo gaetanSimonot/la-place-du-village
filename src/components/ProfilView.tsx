@@ -633,7 +633,7 @@ export default function ProfilView() {
           </div>
 
           <div className="px-4 pb-3 pt-2 text-center text-[10px] leading-[1.6] text-texte-doux">
-            La Place du Village<br />
+            La Place<br />
             Fait avec soin à Ganges
           </div>
         </div>

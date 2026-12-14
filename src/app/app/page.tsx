@@ -5,7 +5,7 @@ import AppRedirect from './AppRedirect'
 // concurrence l'accueil dans l'index Google.
 export const metadata: Metadata = {
   title: 'Installer La Place',
-  description: 'Installez l\'application La Place du Village sur votre téléphone.',
+  description: 'Installez l\'application La Place sur votre téléphone.',
   robots: { index: false, follow: false },
   alternates: { canonical: 'https://laplaceduvillage.app/' },
 }

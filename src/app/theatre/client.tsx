@@ -282,7 +282,7 @@ export default function TheatreClient() {
         <button onClick={() => router.push('/?tab=village')}
           className="min-w-0 truncate border-none bg-transparent p-0 text-left"
           style={{ fontSize: 14, fontWeight: 600, letterSpacing: '-.01em', color: 'var(--uni-ink)' }}>
-          La Place du Village
+          La Place
         </button>
         {communes.length > 0 && (
           <span className="ml-auto flex-none truncate"
@@ -417,7 +417,7 @@ export default function TheatreClient() {
             style={{ border: '3px solid var(--uni-tint2)', borderTopColor: 'var(--uni-accent)' }} />
         </div>
       ) : !salles.length ? (
-        <Vide texte="Aucun théâtre n’a encore rejoint La Place du Village." />
+        <Vide texte="Aucun théâtre n’a encore rejoint La Place." />
       ) : onglet === 'spectacles' ? (
         <>
           <Titre texte="À l'affiche" compteur={spectaclesAffiche.length} />

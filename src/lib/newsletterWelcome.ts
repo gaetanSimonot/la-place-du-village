@@ -121,7 +121,7 @@ function editionHtml(body: string, token: string, nom?: string | null): string {
   const unsub = `${SITE}/newsletter?token=${token}&a=unsubscribe`
   return wrapNewsletter(
     personnaliser(body, nom),
-    `Tu reçois cet email car tu es abonné·e à la newsletter de La Place du Village.<br/><a href="${unsub}" style="color:#6B5C4C;text-decoration:underline">Se désabonner en un clic</a><br/>La Place du Village — 34190 Ganges, Hérault, France`,
+    `Tu reçois cet email car tu es abonné·e à la newsletter de La Place.<br/><a href="${unsub}" style="color:#6B5C4C;text-decoration:underline">Se désabonner en un clic</a><br/>La Place — 34190 Ganges, Hérault, France`,
   )
 }
 

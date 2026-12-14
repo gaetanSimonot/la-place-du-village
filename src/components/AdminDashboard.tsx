@@ -1141,7 +1141,7 @@ function ParametersSection(p: ParamProps) {
 
           <div className="bg-white rounded-2xl p-4 shadow-sm">
             <p className="font-bold text-[#2C1810] text-sm mb-1">Sous-titre du hub</p>
-            <p className="text-xs text-gray-400 mb-3">Affiché sous «La Place du Village» sur l&apos;écran d&apos;accueil.</p>
+            <p className="text-xs text-gray-400 mb-3">Affiché sous «La Place» sur l&apos;écran d&apos;accueil.</p>
             <div className="flex gap-2">
               <input
                 type="text" value={p.hubSubtitleInput}

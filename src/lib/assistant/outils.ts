@@ -167,7 +167,7 @@ export const OUTILS = [
   {
     name: 'chercher_radio',
     description:
-      "Les émissions de Radio Escapades publiées sur La Place du Village : la sélection culturelle de la semaine, à écouter, et ce qu'elle annonce. À utiliser pour « qu'est-ce qu'il y a à la radio », « la sélection radio », « le podcast ». Une émission cite des rendez-vous qui ne sont PAS tous dans l'application : ceux-là n'ont qu'un titre, et c'est normal.",
+      "Les émissions de Radio Escapades publiées sur La Place : la sélection culturelle de la semaine, à écouter, et ce qu'elle annonce. À utiliser pour « qu'est-ce qu'il y a à la radio », « la sélection radio », « le podcast ». Une émission cite des rendez-vous qui ne sont PAS tous dans l'application : ceux-là n'ont qu'un titre, et c'est normal.",
     input_schema: {
       type: 'object' as const,
       properties: {
@@ -271,7 +271,7 @@ export const OUTILS = [
   {
     name: 'aide_lpv',
     description:
-      "Comment fonctionne La Place du Village : créer un compte, revendiquer sa fiche, publier un événement ou une promotion, les offres Habitant et Partenaire. À utiliser pour TOUTE question sur l'application — n'y répondez jamais de mémoire.",
+      "Comment fonctionne La Place : créer un compte, revendiquer sa fiche, publier un événement ou une promotion, les offres Habitant et Partenaire. À utiliser pour TOUTE question sur l'application — n'y répondez jamais de mémoire.",
     input_schema: { type: 'object' as const, properties: {}, required: [] },
   },
 ]
@@ -1098,7 +1098,7 @@ async function aide(): Promise<ResultatOutil> {
     return { pourLeModele: { aide: await getPrompt('assistant_aide_lpv') }, cartes: [] }
   } catch {
     return {
-      pourLeModele: { erreur: "L'aide n'est pas disponible. Invitez la personne à ouvrir le menu « C'est quoi La Place du Village ? »." },
+      pourLeModele: { erreur: "L'aide n'est pas disponible. Invitez la personne à ouvrir le menu « C'est quoi La Place ? »." },
       cartes: [],
     }
   }

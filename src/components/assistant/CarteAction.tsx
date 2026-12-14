@@ -59,7 +59,7 @@ export default function CarteAction({ action, cartes, texte }: {
     if (action.type === 'etablissement')  { router.push('/?commerce=1'); return }
 
     if (action.type === 'partage') {
-      const t = `${texte}\n\n— Assistant Village, La Place du Village`
+      const t = `${texte}\n\n— Assistant Village, La Place`
       try {
         if (navigator.share) await navigator.share({ text: t })
         else { await navigator.clipboard.writeText(t); setMessage('Copié.') }

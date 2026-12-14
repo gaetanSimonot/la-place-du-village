@@ -165,7 +165,7 @@ export default function PostNotifModal({ postId, onClose }: Props) {
               fontFamily: 'var(--font-hand), Caveat, cursive', fontWeight: 700,
               fontSize: 17, color: T.primary, lineHeight: 1,
             }}>
-              La Place du Village
+              La Place
             </p>
           </div>
 
@@ -188,7 +188,7 @@ export default function PostNotifModal({ postId, onClose }: Props) {
                   )}
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div style={{ fontSize: 13.5, fontWeight: 800, color: T.texte, letterSpacing: '-0.005em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {author.name ?? 'La Place du Village'}
+                      {author.name ?? 'La Place'}
                     </div>
                     <div style={{ fontSize: 11, color: T.texteDoux }}>{formatDate(post.created_at)}</div>
                   </div>

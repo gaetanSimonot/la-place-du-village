@@ -102,7 +102,7 @@ export default function ForumClient() {
   }
 
   function shareTopic(t: ForumTopic) {
-    shareLink({ title: t.titre, text: 'Une discussion sur La Place du Village', url: `https://laplaceduvillage.app/forum/${t.id}` })
+    shareLink({ title: t.titre, text: 'Une discussion sur La Place', url: `https://laplaceduvillage.app/forum/${t.id}` })
   }
 
   function newTopic() {

@@ -82,7 +82,7 @@ const SITE = 'https://laplaceduvillage.app'
 export function makeBlock(type: BlockType): NewsletterBlock {
   const id = genId()
   switch (type) {
-    case 'header':      return { id, type, titre: 'La Place du Village', sousTitre: 'Les nouvelles de la semaine', imageUrl: null }
+    case 'header':      return { id, type, titre: 'La Place', sousTitre: 'Les nouvelles de la semaine', imageUrl: null }
     case 'text':        return { id, type, texte: 'Écris ton mot ici…' }
     case 'button':      return { id, type, label: 'Découvrir', href: SITE }
     case 'image':       return { id, type, url: '' }

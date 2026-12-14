@@ -37,7 +37,7 @@ export default function HubTopBar({ onOpenSearch, onOpenSplash, onShareApp, onOp
         style={{ lineHeight: 0, cursor: 'pointer' }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/splash-logo-v4.png" alt="La Place" style={{ height: 42, width: 'auto', objectFit: 'contain', display: 'block' }} />
+        <img src="/logo-la-place.png" alt="La Place" style={{ height: 42, width: 'auto', objectFit: 'contain', display: 'block' }} />
       </button>
 
       {/* Bloc central : salutation + compteur + EN DIRECT */}

@@ -147,7 +147,7 @@ export default function SupportList() {
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                           <p style={{ margin: 0, fontSize: 13, fontWeight: 800, color: '#1A1209', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>
-                            Équipe La Place du Village
+                            Équipe La Place
                           </p>
                           <span style={{ fontSize: 10, color: '#8A7A6A', flexShrink: 0 }}>
                             {timeAgo(c.updated_at)}

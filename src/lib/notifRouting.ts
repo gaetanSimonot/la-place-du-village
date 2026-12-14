@@ -70,7 +70,7 @@ const PHRASES: Record<string, (n: NotifLike) => string> = {
   friend_message:         n => `${n.actor_name ?? 'Un ami'} t’a envoyé un message`,
   friend_request_received: n => `${n.actor_name ?? 'Quelqu’un'} t’a envoyé une demande d’ami`,
   friend_request_accepted: n => `${n.actor_name ?? 'Quelqu’un'} a accepté ta demande d’ami`,
-  post_broadcast:         n => `${n.actor_name ?? 'La Place du Village'} a publié`,
+  post_broadcast:         n => `${n.actor_name ?? 'La Place'} a publié`,
   support_message:        n => `${n.actor_name ?? 'Quelqu’un'} vous a écrit au support`,
   support_conversation:   n => `${n.actor_name ?? 'Quelqu’un'} a ouvert une conversation support`,
   // Exploitation

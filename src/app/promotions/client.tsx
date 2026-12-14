@@ -323,7 +323,7 @@ export default function PromotionsClient() {
           style={{ lineHeight: 0, cursor: 'pointer' }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-topbar.webp" alt="La Place" style={{ height: 38, width: 'auto', objectFit: 'contain', display: 'block' }} />
+          <img src="/logo-la-place.webp" alt="La Place" style={{ height: 38, width: 'auto', objectFit: 'contain', display: 'block' }} />
         </button>
         <div className="ml-auto flex shrink-0 items-center gap-1.5">
           <RadioPastille />
@@ -331,7 +331,7 @@ export default function PromotionsClient() {
         <button
           type="button"
           onClick={() => shareLink({
-            title: 'Bons plans — La Place du Village',
+            title: 'Bons plans — La Place',
             text:  'Découvre les bons plans du village autour de Ganges.',
             url:   'https://laplaceduvillage.app/promotions',
           })}
@@ -725,7 +725,7 @@ function PromoCard({ promo, onUse, onDiscover, disabled, favorited, onToggleFav 
             onClick={ev => {
               ev.stopPropagation(); ev.preventDefault()
               shareLink({
-                title: `${promo.title} — La Place du Village`,
+                title: `${promo.title} — La Place`,
                 text:  `${promo.title}${promo.etablissement ? ' chez ' + promo.etablissement.nom : ''}`,
                 url:   `https://laplaceduvillage.app/promotions?id=${promo.id}`,
               })
