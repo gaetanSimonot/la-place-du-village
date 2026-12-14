@@ -323,7 +323,7 @@ export default function PromotionsClient() {
           style={{ lineHeight: 0, cursor: 'pointer' }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-la-place.webp" alt="La Place" style={{ height: 38, width: 'auto', objectFit: 'contain', display: 'block' }} />
+          <img src="/logo-la-place-v2.webp" alt="La Place" style={{ height: 38, width: 'auto', objectFit: 'contain', display: 'block' }} />
         </button>
         <div className="ml-auto flex shrink-0 items-center gap-1.5">
           <RadioPastille />

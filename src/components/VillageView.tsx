@@ -162,7 +162,7 @@ export default function VillageView({ onOpenProfil, onOpenSplash, onOpenAgendaTo
           style={{ lineHeight: 0, cursor: 'pointer' }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-la-place.webp" alt="La Place" style={{ height: 38, width: 'auto', objectFit: 'contain', display: 'block' }} />
+          <img src="/logo-la-place-v2.webp" alt="La Place" style={{ height: 38, width: 'auto', objectFit: 'contain', display: 'block' }} />
         </button>
         {/* La radio : meme bouton que partout, le son suit d'une page a
             l'autre. Le composant decide seul s'il se pose. */}
