@@ -33,6 +33,7 @@ import PromoSplashGate from '@/components/PromoSplashGate'
 import MenuAppuiLong from '@/components/MenuAppuiLong'
 import VersionAJour from '@/components/VersionAJour'
 import BandeauDemenagement from '@/components/BandeauDemenagement'
+import EcranBascule from '@/components/EcranBascule'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { Toaster } from 'sonner'
@@ -265,6 +266,8 @@ export default function RootLayout({
         <VersionAJour />
         {/* Sur l'ancien domaine seulement : « La Place déménage ». */}
         <BandeauDemenagement />
+        {/* Bascule de domaine : éteinte tant que NEXT_PUBLIC_BASCULE_DOMAINE ≠ 1. */}
+        <EcranBascule />
         <SWRProvider>
         {/* La radio en direct survit a la navigation : montee ICI, elle n'est
             jamais demontee par un changement de page. */}
