@@ -121,7 +121,7 @@ export default function InstallBanner() {
       }}>✕</button>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
-        <img src="/logo.png" alt="" width={44} height={44} style={{ borderRadius: 10, flexShrink: 0 }} />
+        <img src="/icons/icon-192.png" alt="" width={44} height={44} style={{ borderRadius: 10, flexShrink: 0 }} />
         <div>
           <p style={{ fontFamily: 'var(--font-body), sans-serif', fontWeight: 800, fontSize: 15, color: '#1A1209', letterSpacing: '-0.01em', margin: '0 0 2px' }}>
             La Place
