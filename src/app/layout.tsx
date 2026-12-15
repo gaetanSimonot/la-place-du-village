@@ -267,7 +267,7 @@ export default function RootLayout({
         <VersionAJour />
         {/* Sur l'ancien domaine seulement : « La Place déménage ». */}
         <BandeauDemenagement />
-        {/* Bascule de domaine : éteinte tant que NEXT_PUBLIC_BASCULE_DOMAINE ≠ 1. */}
+        {/* Bascule de domaine : deux interrupteurs éteints (src/lib/bascule.ts). */}
         <EcranBascule />
         <SWRProvider>
         {/* La radio en direct survit a la navigation : montee ICI, elle n'est

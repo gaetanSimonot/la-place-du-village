@@ -1,6 +1,6 @@
 /**
  * Ancien domaine seulement (voir le matcher) : la redirection 301 de la
- * bascule. Ne fait RIEN tant que la bascule est éteinte (src/lib/bascule.ts).
+ * bascule. Ne fait RIEN tant que la redirection est éteinte (src/lib/bascule.ts).
  *
  * Jamais redirigés :
  *  - /api/* : collecteurs, webhooks et vieilles apps postent encore ici ;
@@ -9,14 +9,15 @@
  *    sa validation et s'affiche avec une barre d'adresse ;
  *  - les fichiers techniques (_next, sw.js, manifest, icônes) ;
  *  - l'app Android v10, reconnue à son Referer puis à un cookie : elle reste
- *    sur l'ancien domaine pour afficher « Mettez à jour l'app ».
+ *    sur l'ancien domaine (elle y marche normalement, puis y affichera
+ *    « Mettez à jour l'app » quand ce second interrupteur sera allumé).
  */
 import { NextResponse, type NextRequest } from 'next/server'
 import { SITE } from '@/lib/site'
-import { BASCULE_ACTIVE, COOKIE_APP_ANDROID, PARAM_DEMENAGE, REFERER_APP_ANDROID } from '@/lib/bascule'
+import { REDIRECTION_ACTIVE, COOKIE_APP_ANDROID, PARAM_DEMENAGE, REFERER_APP_ANDROID } from '@/lib/bascule'
 
 export function middleware(req: NextRequest) {
-  if (!BASCULE_ACTIVE) return NextResponse.next()
+  if (!REDIRECTION_ACTIVE) return NextResponse.next()
   if (req.method !== 'GET' && req.method !== 'HEAD') return NextResponse.next()
 
   const referer = req.headers.get('referer') ?? ''

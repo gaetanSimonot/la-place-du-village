@@ -1,14 +1,15 @@
 'use client'
 /**
  * Les deux écrans de la bascule de domaine (règles : src/lib/bascule.ts).
- *  - « android » : app Android v10 sur l'ancien domaine. Plein écran, sans
- *    fermeture : l'ancienne adresse est finie pour elle.
- *  - « iphone » : app iPhone arrivée par la 301 (?demenage=1). Fermable.
- * Aperçu, bascule éteinte : ?apercu-bascule=android | iphone
+ *  - « android » (interrupteur ECRAN_ANDROID) : app Android v10 sur l'ancien
+ *    domaine. Plein écran, sans fermeture : l'ancienne adresse est finie pour elle.
+ *  - « iphone » (interrupteur REDIRECTION) : app iPhone arrivée par la 301
+ *    (?demenage=1). Fermable.
+ * Aperçu, interrupteurs éteints : ?apercu-bascule=android | iphone
  */
 import { useEffect, useState } from 'react'
 import { ANCIENS_DOMAINES, DOMAINE, SITE } from '@/lib/site'
-import { BASCULE_ACTIVE, COOKIE_APP_ANDROID, PAQUET_ANDROID, PARAM_DEMENAGE, REFERER_APP_ANDROID } from '@/lib/bascule'
+import { COOKIE_APP_ANDROID, ECRAN_ANDROID_ACTIF, REDIRECTION_ACTIVE, PAQUET_ANDROID, PARAM_DEMENAGE, REFERER_APP_ANDROID } from '@/lib/bascule'
 
 type Ecran = 'android' | 'iphone' | null
 const CREME = '#FBF1DD', TERRA = '#C14A2B', ENCRE = '#2E211A', VERT = '#3E7A52'
@@ -17,14 +18,18 @@ function detecter(): Ecran {
   const params = new URLSearchParams(window.location.search)
   const apercu = params.get('apercu-bascule')
   if (apercu === 'android' || apercu === 'iphone') return apercu
-  if (!BASCULE_ACTIVE) return null
-
   const ua = navigator.userAgent
   if (ANCIENS_DOMAINES.includes(window.location.hostname)) {
-    const app = document.referrer.startsWith(REFERER_APP_ANDROID) || document.cookie.includes(`${COOKIE_APP_ANDROID}=1`)
+    if (!ECRAN_ANDROID_ACTIF) return null
+    // Le Referer de l'app n'existe qu'à son ouverture : on le mémorise (même
+    // cookie que le middleware), pour les rechargements suivants.
+    if (document.referrer.startsWith(REFERER_APP_ANDROID)) {
+      document.cookie = `${COOKIE_APP_ANDROID}=1; path=/; max-age=31536000; samesite=lax; secure`
+    }
+    const app = document.cookie.includes(`${COOKIE_APP_ANDROID}=1`)
     return app && /android/i.test(ua) ? 'android' : null
   }
-  if (window.location.hostname === DOMAINE && params.get(PARAM_DEMENAGE) === '1') {
+  if (REDIRECTION_ACTIVE && window.location.hostname === DOMAINE && params.get(PARAM_DEMENAGE) === '1') {
     const apple = (navigator as { vendor?: string }).vendor === 'Apple Computer, Inc.'
     const ios = /iphone|ipad|ipod/i.test(ua) || (apple && navigator.maxTouchPoints > 1)
     const installee = (navigator as { standalone?: boolean }).standalone === true
