@@ -74,6 +74,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { data: spectacles } = await supabaseAdmin.from('spectacles').select('id, updated_at')
   for (const s of spectacles ?? []) out.push({ url: `${SITE}/theatre/spectacle/${s.id}`, lastModified: s.updated_at ?? undefined, changeFrequency: 'weekly', priority: 0.6 })
 
+  // Les sujets du forum (La Place Publique) : tous publics, pas de statut.
+  const { data: sujets } = await supabaseAdmin.from('forum_topics').select('id, last_activity_at').limit(10000)
+  for (const s of sujets ?? []) out.push({ url: `${SITE}/forum/${s.id}`, lastModified: s.last_activity_at ?? undefined, changeFrequency: 'weekly', priority: 0.5 })
+
   // Les commerces, par pages de 1000 (plafond d'une lecture PostgREST).
   for (let de = 0; ; de += 1000) {
     const { data: etabs } = await supabaseAdmin
