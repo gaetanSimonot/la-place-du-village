@@ -68,13 +68,14 @@ function pushContentFor(p: NotifPayload): PushContent {
 
 interface SubRow { id: string; endpoint: string; p256dh: string; auth: string }
 
-/** Envoie un payload (déjà sérialisé) à un abonnement. Purge si mort (404/410). */
-async function deliver(s: SubRow, body: string): Promise<void> {
+/** Envoie un payload (déjà sérialisé) à un abonnement. Purge si mort (404/410). true = accepté. */
+async function deliver(s: SubRow, body: string): Promise<boolean> {
   try {
     await webpush.sendNotification(
       { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
       body,
     )
+    return true
   } catch (err) {
     const code = (err as { statusCode?: number })?.statusCode
     // 404 / 410 = abonnement mort (app désinstallée, permission retirée) → purge.
@@ -83,7 +84,29 @@ async function deliver(s: SubRow, body: string): Promise<void> {
     } else {
       console.error('[push] send failed', code, (err as Error)?.message)
     }
+    return false
   }
+}
+
+/**
+ * Notification de test (bouton admin) : envoie à tous les appareils abonnés
+ * de ce compte et dit combien ont été acceptés par le service push.
+ */
+export async function envoyerPushTest(userId: string): Promise<{ appareils: number; acceptes: number; configure: boolean }> {
+  if (!ensureConfigured()) return { appareils: 0, acceptes: 0, configure: false }
+  const { data: subs } = await supabaseAdmin
+    .from('push_subscriptions')
+    .select('id, endpoint, p256dh, auth')
+    .eq('user_id', userId)
+  const liste = (subs ?? []) as SubRow[]
+  const body = JSON.stringify({
+    title: 'La Place',
+    body: 'Notification de test : tout fonctionne.',
+    url: '/',
+    tag: 'test-push',
+  })
+  const resultats = await Promise.all(liste.map(s => deliver(s, body)))
+  return { appareils: liste.length, acceptes: resultats.filter(Boolean).length, configure: true }
 }
 
 /** Envoie un push à tous les appareils abonnés d'un user. Fail-safe. */

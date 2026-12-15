@@ -14,6 +14,7 @@ import MapStylePicker from '@/components/MapStylePicker'
 import TerritoirePicker from '@/components/TerritoirePicker'
 import { useTerritoire } from '@/components/TerritoireProvider'
 import ZoneAdmin from '@/components/ZoneAdmin'
+import TestNotification from '@/components/admin/TestNotification'
 import MembresAdmin from '@/components/MembresAdmin'
 import ProduceurAdmin from '@/components/ProduceurAdmin'
 import DemandesAdmin from '@/components/DemandesAdmin'
@@ -1111,6 +1112,8 @@ function ParametersSection(p: ParamProps) {
             </p>
             <TerritoirePicker compact />
           </div>
+
+          <TestNotification />
 
           <div className="bg-white rounded-2xl p-4 shadow-sm">
             <p className="font-bold text-[#2C1810] text-sm mb-1">🗺️ Fond de carte</p>
