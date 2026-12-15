@@ -34,6 +34,7 @@ import MenuAppuiLong from '@/components/MenuAppuiLong'
 import VersionAJour from '@/components/VersionAJour'
 import BandeauDemenagement from '@/components/BandeauDemenagement'
 import EcranBascule from '@/components/EcranBascule'
+import BandeauReactiverNotifs from '@/components/BandeauReactiverNotifs'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { Toaster } from 'sonner'
@@ -292,6 +293,8 @@ export default function RootLayout({
                     <DesktopFicheFenetre />
                     <PromoSplashGate />
                     <InstallBanner />
+                    {/* Abonnés push de l'ancien domaine : « Réactivez vos notifications ». */}
+                    <BandeauReactiverNotifs />
                     <CompteurVisites />
                     <AuthModal />
                     <Toaster

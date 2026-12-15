@@ -32,6 +32,9 @@ export async function POST(req: NextRequest) {
       auth,
       user_agent: req.headers.get('user-agent')?.slice(0, 300) ?? null,
       last_seen:  new Date().toISOString(),
+      // Domaine de l'abonnement : un abonnement push est lié au domaine
+      // (bandeau « Réactivez vos notifications », bascule de décembre 2026).
+      domaine:    req.nextUrl.hostname.slice(0, 100),
     }, { onConflict: 'endpoint' })
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
