@@ -12,6 +12,7 @@
  */
 import { useEffect, useState } from 'react'
 import { ANCIENS_DOMAINES, DOMAINE, SITE } from '@/lib/site'
+import { COOKIE_APP_ANDROID, ECRAN_ANDROID_ACTIF, REFERER_APP_ANDROID } from '@/lib/bascule'
 
 const CLE_FERME = 'pdv-demenagement-ferme'
 const CREME = '#FBF1DD', TERRA = '#C14A2B', ENCRE = '#2E211A', VERT = '#3E7A52'
@@ -25,6 +26,13 @@ export default function BandeauDemenagement() {
   useEffect(() => {
     if (!ANCIENS_DOMAINES.includes(window.location.hostname)) return
     if (sessionStorage.getItem(CLE_FERME)) return
+    // Dans l'app Android v10 (certifiée pour l'ancien domaine seulement), le
+    // lien vers laplacelocale.app s'ouvre avec une barre d'adresse et sans la
+    // session : on se tait tant que la v11 n'est pas publiée. Ensuite, c'est
+    // l'écran « Mettez à jour l'app » (ECRAN_ANDROID_ACTIF) qui prend le relais.
+    const appAndroid = document.referrer.startsWith(REFERER_APP_ANDROID)
+      || document.cookie.split('; ').includes(`${COOKIE_APP_ANDROID}=1`)
+    if (appAndroid && !ECRAN_ANDROID_ACTIF) return
     const appleVendor = (navigator as { vendor?: string }).vendor === 'Apple Computer, Inc.'
     setIphone(/iphone|ipad|ipod/i.test(navigator.userAgent) || (appleVendor && navigator.maxTouchPoints > 1))
     const chemin = window.location.pathname + window.location.search
