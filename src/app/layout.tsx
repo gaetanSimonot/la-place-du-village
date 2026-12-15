@@ -90,17 +90,15 @@ const montserrat = Montserrat({
  * Place » — s'ils se contredisaient, Google trancherait tout seul, et pas
  * forcément dans le bon sens.
  *
- * Personne ne doit perdre l'app en cherchant « la place du village » pour
- * autant. L'ancien nom reste donc écrit à trois endroits que Google lit :
- * `alternateName` dans la donnée structurée (le champ prévu exactement pour
- * ça) et les textes invisibles (alt, aria-label). La description ne le dit
- * plus (« anciennement… » retiré le 14/12/2026, accord avec Barcelona & Co).
+ * L'ancien nom n'apparaît plus nulle part dans le HTML servi : ni dans la
+ * description (« anciennement… » retiré le 14/12/2026, accord avec
+ * Barcelona & Co), ni dans la donnée structurée (`alternateName` retiré le
+ * 15/12/2026), ni dans les textes invisibles.
  *
  * Le changement de nom affiché met plusieurs jours à passer : Google doit
  * recrawler l'accueil. Rien ne se casse entre-temps, l'ancien nom s'affiche.
  */
 const NOM = 'La Place'
-const NOM_HISTORIQUE = 'La Place du Village'
 
 export const metadata: Metadata = {
   title: NOM,
@@ -190,7 +188,6 @@ const DONNEE_STRUCTUREE = {
       '@type': 'WebSite',
       '@id': `${SITE_URL}#site`,
       name: NOM,
-      alternateName: [NOM_HISTORIQUE],
       url: SITE_URL,
       inLanguage: 'fr-FR',
       publisher: { '@id': `${SITE_URL}#org` },
@@ -199,7 +196,6 @@ const DONNEE_STRUCTUREE = {
       '@type': 'Organization',
       '@id': `${SITE_URL}#org`,
       name: NOM,
-      alternateName: [NOM_HISTORIQUE],
       url: SITE_URL,
       logo: `${SITE_URL}icons/icon-512.png`,
       areaServed: 'Ganges, Hérault, France',
@@ -254,9 +250,6 @@ export default function RootLayout({
         `}} />
         {/*
           La carte d'identité du site pour les moteurs.
-          `alternateName` est le champ prévu pour un nom abandonné : il dit à
-          Google « ce site s'appelle La Place ET on le cherche aussi sous La
-          Place du Village », sans que l'ancien nom ne s'affiche nulle part.
           Le `<` est échappé : une chaîne de la donnée pourrait sinon fermer
           la balise script et injecter du balisage.
         */}

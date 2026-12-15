@@ -16,7 +16,7 @@ export const metadata = {
     description: OG_DESC,
     url: `${SITE}/journal`,
     type: 'website',
-    images: [{ url: '/og/journal.jpg', width: 1200, height: 630, alt: 'Le Journal du Village — l’hebdo de La Place du Village' }],
+    images: [{ url: '/og/journal.jpg', width: 1200, height: 630, alt: 'Le Journal du Village — l’hebdo de La Place' }],
   },
   twitter: {
     card: 'summary_large_image',

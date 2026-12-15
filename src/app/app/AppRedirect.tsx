@@ -133,7 +133,7 @@ export default function AppRedirect() {
         {/* En-tête marque */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 11, justifyContent: 'center', marginBottom: 18 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt="" width={40} height={40} style={{ borderRadius: 10 }} />
+          <img src="/icons/icon-192.png" alt="" width={40} height={40} style={{ borderRadius: 10 }} />
           <span style={{ fontFamily: 'var(--font-dm-serif), Georgia, serif', fontSize: 20, color: INK }}>La Place</span>
         </div>
 

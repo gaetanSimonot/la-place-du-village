@@ -84,7 +84,7 @@ export default function BandeauDemenagement() {
       {iphone && (
         <div style={{ marginTop: 14, fontSize: 14, lineHeight: 1.45 }}>
           <p style={{ margin: '0 0 6px', fontWeight: 700 }}>Vous avez l&apos;app sur votre iPhone ? Réinstallez-la :</p>
-          <ol style={{ margin: 0, paddingLeft: 20 }}>
+          <ol style={{ listStyle: 'decimal', margin: 0, paddingLeft: 20 }}>
             <li>Ouvrez <strong>{DOMAINE}</strong> dans <strong>Safari</strong></li>
             <li>Touchez le bouton <strong>Partager</strong></li>
             <li>Choisissez <strong>« Sur l&apos;écran d&apos;accueil »</strong></li>

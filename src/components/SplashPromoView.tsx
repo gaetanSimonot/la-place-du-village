@@ -31,7 +31,7 @@ const CONTENT: Record<SplashPromoVariantId, {
 }> = {
   decouverte: {
     img: '/splash/splash-decouverte.webp',
-    alt: 'La Place du Village',
+    alt: 'La Place',
     title: 'Profitez encore plus de La Place',
     body: 'Bons plans, privilèges Habitant et plus de possibilités pour participer à la vie locale.',
     caption: 'Le prix d’un gros café.',
