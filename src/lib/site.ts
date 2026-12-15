@@ -18,6 +18,18 @@ export const SITE = `https://${DOMAINE}`
 export const ANCIENS_DOMAINES = ['laplaceduvillage.app', 'www.laplaceduvillage.app']
 
 /**
+ * Adresse de retour après un passage chez Stripe (paiement, portail) : on
+ * revient sur le domaine d'où la personne est partie. Indispensable tant que
+ * l'app Android v10 vit sur l'ancien domaine : un retour vers laplacelocale.app
+ * l'ouvrirait avec une barre d'adresse et sans la session. Seuls nos domaines
+ * sont acceptés ; sinon (localhost, aperçus Vercel) on garde l'adresse configurée.
+ */
+export function origineDeRetour(hote: string): string {
+  if ([DOMAINE, `www.${DOMAINE}`, ...ANCIENS_DOMAINES].includes(hote)) return `https://${hote}`
+  return process.env.NEXT_PUBLIC_APP_URL ?? SITE
+}
+
+/**
  * Remplace l'ancien domaine par le nouveau dans un texte figé : les gabarits
  * de mails fournis tels quels par Gaëtan, qu'on ne réécrit pas à la main.
  */

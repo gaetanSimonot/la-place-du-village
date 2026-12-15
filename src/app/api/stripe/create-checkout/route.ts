@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { stripe, PLAN_PRICES } from '@/lib/stripe'
 import { supabaseAdmin } from '@/lib/supabase-admin'
+import { origineDeRetour } from '@/lib/site'
 import { requireUser } from '@/lib/server-auth'
 
 /**
@@ -42,7 +43,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: `STRIPE_PRICE_${plan.toUpperCase()} non configuré dans Vercel` }, { status: 500 })
   }
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
+  const appUrl = origineDeRetour(req.nextUrl.hostname)
 
   // `retour: 'bonplan'` : le circuit « créer un bon plan » de la page Bons
   // plans (CircuitBonPlan). On y revient pour enchaîner — revendication déjà

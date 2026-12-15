@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { stripe } from '@/lib/stripe'
+import { origineDeRetour } from '@/lib/site'
 import { requireUser } from '@/lib/server-auth'
 
 /**
@@ -13,7 +14,7 @@ export async function POST(req: NextRequest) {
   if (ctx instanceof Response) return ctx
 
   const { etabId } = await req.json().catch(() => ({}))
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
+  const appUrl = origineDeRetour(req.nextUrl.hostname)
 
   if (!ctx.email) {
     return NextResponse.json({ error: 'Email manquant sur le compte' }, { status: 400 })
