@@ -231,8 +231,6 @@ export default function JournalPageClient({
           style={{ fontSize: 38, letterSpacing: '-0.03em' }}
         >
           La Place
-          <br />
-          du Village
         </div>
         <div className="mt-2 text-[10px] font-extrabold tracking-[0.22em] text-texte-doux">
           L&apos;HEBDO LOCAL · SUD CÉVENNES
