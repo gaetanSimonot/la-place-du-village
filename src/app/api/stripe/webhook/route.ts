@@ -32,19 +32,47 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Signature invalide' }, { status: 400 })
   }
 
+  /*
+   * Anti-doublon : Stripe peut livrer le même événement plusieurs fois
+   * (renvois, deux webhooks pendant un changement de domaine). On réserve
+   * event.id avant de traiter ; déjà présent → déjà traité, on s'arrête.
+   * Échec du traitement → on libère la réservation et on répond 500 pour
+   * que Stripe renvoie l'événement.
+   */
+  const { error: dejaVu } = await supabaseAdmin
+    .from('stripe_events')
+    .insert({ id: event.id, type: event.type })
+  if (dejaVu) {
+    if (dejaVu.code === '23505') return NextResponse.json({ received: true, doublon: true })
+    console.error('[stripe webhook] réservation impossible', dejaVu.message)
+    return NextResponse.json({ error: 'Réservation impossible' }, { status: 500 })
+  }
+
+  try {
+    await traiterEvenement(event)
+  } catch (e) {
+    console.error('[stripe webhook] échec du traitement', event.id, e)
+    await supabaseAdmin.from('stripe_events').delete().eq('id', event.id)
+    return NextResponse.json({ error: 'Échec du traitement' }, { status: 500 })
+  }
+
+  return NextResponse.json({ received: true })
+}
+
+async function traiterEvenement(event: Stripe.Event): Promise<void> {
   if (event.type === 'checkout.session.completed') {
     const session = event.data.object as Stripe.Checkout.Session
 
     // — Boost one-shot (payment mode) —
     if (session.metadata?.kind === 'boost') {
       await handleBoostCompleted(session)
-      return NextResponse.json({ received: true })
+      return
     }
 
     // — Abonnement (subscription mode) —
     const { etab_id, user_id, plan } = session.metadata ?? {}
 
-    if (!user_id || !plan) return NextResponse.json({ received: true })
+    if (!user_id || !plan) return
 
     // 1. Source de vérité : profiles.plan
     // Plan lu AVANT l'écriture : le message de bienvenue ne part qu'au
@@ -142,8 +170,6 @@ export async function POST(req: NextRequest) {
         .eq('id', etabId)
     }
   }
-
-  return NextResponse.json({ received: true })
 }
 
 /**
