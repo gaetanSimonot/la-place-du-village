@@ -20,13 +20,21 @@ export default function BandeauDemenagement() {
   const [visible, setVisible] = useState(false)
   const [iphone, setIphone] = useState(false)
   const [cible, setCible] = useState(SITE)
+  const [navigateur, setNavigateur] = useState(SITE)
 
   useEffect(() => {
     if (!ANCIENS_DOMAINES.includes(window.location.hostname)) return
     if (sessionStorage.getItem(CLE_FERME)) return
     const appleVendor = (navigator as { vendor?: string }).vendor === 'Apple Computer, Inc.'
     setIphone(/iphone|ipad|ipod/i.test(navigator.userAgent) || (appleVendor && navigator.maxTouchPoints > 1))
-    setCible(SITE + window.location.pathname + window.location.search)
+    const chemin = window.location.pathname + window.location.search
+    setCible(SITE + chemin)
+    // Sur Android, l'ancienne app (téléphones qui ne peuvent pas passer à la
+    // v11) garde un lien normal à l'intérieur d'elle-même : l'intent le
+    // fait ouvrir dans le navigateur du téléphone.
+    setNavigateur(/android/i.test(navigator.userAgent)
+      ? `intent://${DOMAINE}${chemin}#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(SITE + chemin)};end`
+      : SITE + chemin)
     setVisible(true)
   }, [])
 
@@ -66,6 +74,12 @@ export default function BandeauDemenagement() {
       >
         Aller sur {DOMAINE}
       </a>
+
+      <p style={{ margin: '8px 0 0', textAlign: 'center', fontSize: 13.5 }}>
+        <a href={navigateur} target="_blank" rel="noopener" style={{ color: ENCRE }}>
+          ou ouvrez <strong>{DOMAINE}</strong> dans votre navigateur
+        </a>
+      </p>
 
       {iphone && (
         <div style={{ marginTop: 14, fontSize: 14, lineHeight: 1.45 }}>
