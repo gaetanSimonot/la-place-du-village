@@ -12,7 +12,7 @@ import { semaineDe } from '@/lib/semaine'
 import { filtrePasTermine } from '@/lib/cinema'
 import { CATEGORIES } from '@/lib/categories'
 
-const SITE = 'https://laplaceduvillage.app'
+import { SITE } from '@/lib/site'
 
 function todayISO(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())

@@ -20,7 +20,7 @@ import { wrapNewsletter, MARQUE_PRENOM, renderNewsletterBody } from '@/lib/newsl
 import { sendEmail, arreterLaFile } from '@/lib/email'
 import type { NewsletterBlock } from '@/lib/newsletterBlocks'
 
-const SITE = 'https://laplaceduvillage.app'
+import { SITE, COURRIER_LETTRE } from '@/lib/site'
 const KEY = 'newsletter_current'
 
 /** Plafond d'envois par passage (Resend gratuit = 100/jour ; on garde du mou
@@ -129,7 +129,7 @@ function editionHtml(body: string, token: string, nom?: string | null): string {
 function unsubHeaders(token: string): Record<string, string> {
   const url = `${SITE}/api/newsletter/unsubscribe?token=${token}`
   return {
-    'List-Unsubscribe': `<${url}>, <mailto:lettre@laplaceduvillage.app?subject=unsubscribe>`,
+    'List-Unsubscribe': `<${url}>, <mailto:${COURRIER_LETTRE}?subject=unsubscribe>`,
     'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
   }
 }

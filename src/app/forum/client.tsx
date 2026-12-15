@@ -12,6 +12,7 @@ import NewTopicModal from '@/components/forum/NewTopicModal'
 import { texteBrut } from '@/components/TexteRiche'
 import { type ForumTopic, forumRelativeDate } from '@/lib/forum'
 import { chargerIdentitesEtab } from '@/lib/identite'
+import { SITE } from '@/lib/site'
 
 export default function ForumClient() {
   const router = useRouter()
@@ -102,7 +103,7 @@ export default function ForumClient() {
   }
 
   function shareTopic(t: ForumTopic) {
-    shareLink({ title: t.titre, text: 'Une discussion sur La Place', url: `https://laplaceduvillage.app/forum/${t.id}` })
+    shareLink({ title: t.titre, text: 'Une discussion sur La Place', url: `${SITE}/forum/${t.id}` })
   }
 
   function newTopic() {

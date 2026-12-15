@@ -1,5 +1,6 @@
 import { Metadata } from 'next'
 import AnnoncesPageClient from './client'
+import { SITE } from '@/lib/site'
 
 export const metadata: Metadata = {
   title: 'Petites annonces — La Place',
@@ -7,7 +8,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Annonces — La Place',
     description: 'Tout ce dont tu as besoin, près de chez toi. Dépose, cherche, trouve.',
-    url: 'https://laplaceduvillage.app/annonces',
+    url: `${SITE}/annonces`,
     siteName: 'La Place',
     locale: 'fr_FR',
     type: 'website',

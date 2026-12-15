@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import ProducteurPageClient from './client'
+import { SITE } from '@/lib/site'
 
 type Props = { params: Promise<{ id: string }> }
 
@@ -9,7 +10,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { data } = await supabaseAdmin.from('producers').select('nom, description_courte, photos, commune').eq('id', id).single()
   if (!data) return { title: 'Producteur — La Place' }
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://laplaceduvillage.app'
+  const appUrl = SITE
   const imageUrl = (data.photos ?? [])[0] ?? `${appUrl}/logo.png`
   const commune = data.commune ? ` · ${data.commune}` : ''
 

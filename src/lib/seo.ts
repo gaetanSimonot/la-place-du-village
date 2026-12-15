@@ -11,8 +11,9 @@
  */
 
 import { slugifier } from './lienEvenement'
+import { SITE } from './site'
 
-export const SITE = 'https://laplaceduvillage.app'
+export { SITE }
 
 /** Une adresse absolue : Google ne lit pas les chemins relatifs dans le JSON-LD. */
 export function absolue(url: string | null | undefined): string | undefined {

@@ -1,12 +1,12 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { PLAY_STORE_AVAILABLE, PLAY_URL } from '@/lib/playStore'
+import { DOMAINE } from '@/lib/site'
 
 type DeferredPrompt = { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> }
 
 // ── URLs & assets (faciles à modifier) ───────────────────────────────────
 const SITE_URL = '/'                          // site normal (même origine)
-const IOS_TUTO_IMG = '/app-ios-tutorial.webp'  // image tuto 3 étapes (public/), WebP optimisé
 
 // ── Couleurs marque ───────────────────────────────────────────────────────
 const CREAM = '#FBF1DD'
@@ -18,21 +18,20 @@ type Phase = 'detecting' | 'ios' | 'ios-inapp' | 'android' | 'redirect' | 'ordin
 
 // Android quand le Play Store est indisponible : installation de la PWA
 const ANDROID_STEPS: { title: React.ReactNode; text: React.ReactNode }[] = [
-  { title: <>Ouvrez <strong style={{ color: GREEN }}>Chrome</strong></>, text: <>puis rendez-vous sur <strong style={{ color: TERRA }}>laplaceduvillage.app</strong></> },
+  { title: <>Ouvrez <strong style={{ color: GREEN }}>Chrome</strong></>, text: <>puis rendez-vous sur <strong style={{ color: TERRA }}>{DOMAINE}</strong></> },
   { title: <>Appuyez sur le menu <strong style={{ color: TERRA }}>⋮</strong></>, text: <>les trois points en haut à droite</> },
   { title: <>« <strong>Installer l&apos;application</strong> »</>, text: <>ou « Ajouter à l&apos;écran d&apos;accueil »</> },
 ]
 
 // Les 3 étapes en texte (fallback si l'image ne charge pas + accessibilité)
 const STEPS: { title: React.ReactNode; text: React.ReactNode }[] = [
-  { title: <>Ouvrez <strong style={{ color: GREEN }}>Safari</strong></>, text: <>puis rendez-vous sur <strong style={{ color: TERRA }}>laplaceduvillage.app</strong></> },
+  { title: <>Ouvrez <strong style={{ color: GREEN }}>Safari</strong></>, text: <>puis rendez-vous sur <strong style={{ color: TERRA }}>{DOMAINE}</strong></> },
   { title: <>Appuyez sur <strong style={{ color: TERRA }}>Partager</strong></>, text: <>le bouton de partage en bas de Safari</> },
   { title: <>« <strong>Sur l&apos;écran d&apos;accueil</strong> »</>, text: <>faites défiler puis touchez cette option</> },
 ]
 
 export default function AppRedirect() {
   const [phase, setPhase] = useState<Phase>('detecting')
-  const [zoomed, setZoomed] = useState(false)
   const [deferredPrompt, setDeferredPrompt] = useState<DeferredPrompt | null>(null)
 
   // Prompt d'installation PWA natif (Chrome Android), capturé tôt dans layout.tsx
@@ -163,7 +162,7 @@ export default function AppRedirect() {
 
               <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {[
-                  { titre: <>Sur votre téléphone, ouvrez <strong style={{ color: TERRA }}>laplaceduvillage.app</strong></>, texte: <>avec Chrome (Android) ou Safari (iPhone)</> },
+                  { titre: <>Sur votre téléphone, ouvrez <strong style={{ color: TERRA }}>{DOMAINE}</strong></>, texte: <>avec Chrome (Android) ou Safari (iPhone)</> },
                   { titre: <>Installez l&apos;app</>, texte: <>la page vous guide, en quelques secondes</> },
                   { titre: <>Chez le commerçant, touchez « J&apos;en profite »</>, texte: <>et montrez l&apos;écran en caisse</> },
                 ].map((s, i) => (
@@ -235,26 +234,9 @@ export default function AppRedirect() {
                 En 3 étapes, gratuit, depuis Safari.
               </p>
 
-              {/* Image tuto 3 étapes — tap pour agrandir (lightbox) */}
-              <button
-                type="button"
-                onClick={() => setZoomed(true)}
-                aria-label="Agrandir le tutoriel en plein écran"
-                style={{ display: 'block', width: '100%', padding: 0, border: 'none', background: 'none', cursor: 'zoom-in' }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={IOS_TUTO_IMG}
-                  alt="Tutoriel : 1. Ouvrez Safari sur laplaceduvillage.app — 2. Appuyez sur le bouton Partager — 3. Faites défiler puis touchez « Sur l'écran d'accueil »"
-                  style={{ width: '100%', height: 'auto', borderRadius: 14, display: 'block', border: '1px solid #F0E7D4' }}
-                />
-              </button>
-              <p style={{ margin: '7px 0 0', textAlign: 'center', fontSize: 12, color: '#A2937F' }}>
-                Touchez l&apos;image pour l&apos;agrandir
-              </p>
-
-              {/* Fallback texte des 3 étapes (si l'image ne charge pas + a11y) */}
-              <ol style={{ listStyle: 'none', margin: '18px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {/* Les 3 étapes. L'ancienne image tuto (déc. 2026) montrait l'ancien
+                  nom, l'ancien logo et l'ancien domaine : retirée. */}
+              <ol style={{ listStyle: 'none', margin: '4px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {STEPS.map((s, i) => (
                   <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
                     <span style={{ flexShrink: 0, width: 26, height: 26, borderRadius: 13, background: GREEN, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 800 }}>{i + 1}</span>
@@ -279,32 +261,6 @@ export default function AppRedirect() {
         </p>
       </div>
 
-      {/* Lightbox : image en plein écran, tap pour fermer + pinch-zoom natif */}
-      {zoomed && (
-        <div
-          onClick={() => setZoomed(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Tutoriel agrandi"
-          style={{ position: 'fixed', inset: 0, zIndex: 4000, background: 'rgba(0,0,0,0.92)', overflow: 'auto', WebkitOverflowScrolling: 'touch', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '14px' }}
-        >
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); setZoomed(false) }}
-            aria-label="Fermer"
-            style={{ position: 'fixed', top: 'max(12px, env(safe-area-inset-top, 12px))', right: 14, width: 38, height: 38, borderRadius: 19, background: 'rgba(255,255,255,0.16)', color: '#fff', border: 'none', fontSize: 20, lineHeight: 1, cursor: 'pointer', backdropFilter: 'blur(4px)', zIndex: 1 }}
-          >
-            ✕
-          </button>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={IOS_TUTO_IMG}
-            alt="Tutoriel agrandi : ajouter La Place à l'écran d'accueil iPhone"
-            onClick={(e) => e.stopPropagation()}
-            style={{ width: '100%', maxWidth: 900, height: 'auto', borderRadius: 10, margin: 'auto 0' }}
-          />
-        </div>
-      )}
     </div>
   )
 }

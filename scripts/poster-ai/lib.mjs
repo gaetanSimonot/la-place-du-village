@@ -28,7 +28,7 @@ const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_KEY
 
 export const MODEL = 'gpt-image-1'   // change ici si accès à un modèle plus récent
-export const FOOTER = 'laplaceduvillage.app'
+export const FOOTER = 'laplacelocale.app'
 
 // ── Formats ───────────────────────────────────────────────────────────────
 export const FORMATS = {

@@ -8,7 +8,7 @@ import { BACKGROUNDS, FORMATS, DEFAULT_FORMAT } from './palettes.js';
 import { TEMPLATES, TEMPLATE_NAMES } from './templates/index.js';
 import * as fx from './imagefx.js';
 
-const DEFAULT_BRANDING = { show: true, name: 'laplaceduvillage.app', tagline: 'Retrouvez cet événement sur' };
+const DEFAULT_BRANDING = { show: true, name: 'laplacelocale.app', tagline: 'Retrouvez cet événement sur' };
 
 // path | Buffer | URL http(s) -> source utilisable par sharp (Buffer si URL).
 async function resolveSrc(s) {

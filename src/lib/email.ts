@@ -1,11 +1,11 @@
 /**
  * Envoi d'emails via Resend (REST API, pas de dépendance npm).
  * Nécessite l'env var RESEND_API_KEY (Vercel).
- * Expéditeur sur le domaine vérifié laplaceduvillage.app.
+ * Expéditeur sur le domaine vérifié chez Resend (DOMAINE_COURRIER, src/lib/site.ts).
  */
+import { SITE, COURRIER_LETTRE } from '@/lib/site'
 
-const FROM = process.env.NEWSLETTER_FROM ?? 'La Place <lettre@laplaceduvillage.app>'
-const SITE = 'https://laplaceduvillage.app'
+const FROM = process.env.NEWSLETTER_FROM ?? `La Place <${COURRIER_LETTRE}>`
 
 interface Mail { to: string; subject: string; html: string; headers?: Record<string, string> }
 

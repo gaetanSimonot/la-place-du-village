@@ -8,7 +8,7 @@ import type { NewsletterBlock } from '@/lib/newsletterBlocks'
  * POST /api/admin/newsletter/preview — rend le HTML email exact pour l'aperçu.
  * Body : { mode: 'newsletter' | 'invite', blocks?, invite? }
  */
-const SITE = 'https://laplaceduvillage.app'
+import { SITE } from '@/lib/site'
 
 export async function POST(req: NextRequest) {
   const ctx = await requireAdmin(req)

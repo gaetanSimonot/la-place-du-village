@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
 import Link from 'next/link'
 import { supabaseAdmin } from '@/lib/supabase-admin'
+import { SITE } from '@/lib/site'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,7 +14,7 @@ export const metadata = {
   openGraph: {
     title: 'Le Journal du Village',
     description: OG_DESC,
-    url: 'https://laplaceduvillage.app/journal',
+    url: `${SITE}/journal`,
     type: 'website',
     images: [{ url: '/og/journal.jpg', width: 1200, height: 630, alt: 'Le Journal du Village — l’hebdo de La Place du Village' }],
   },

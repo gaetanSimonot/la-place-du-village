@@ -27,6 +27,7 @@ import { shareLink } from '@/lib/share'
 import { ecranBureau } from '@/lib/bureau'
 import RadioPastille from '@/components/RadioPastille'
 import LogoSite from '@/components/LogoSite'
+import { SITE } from '@/lib/site'
 
 interface Promotion {
   id: string
@@ -334,7 +335,7 @@ export default function PromotionsClient() {
           onClick={() => shareLink({
             title: 'Bons plans — La Place',
             text:  'Découvre les bons plans du village autour de Ganges.',
-            url:   'https://laplaceduvillage.app/promotions',
+            url:   `${SITE}/promotions`,
           })}
           aria-label="Partager les bons plans"
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-texte"
@@ -728,7 +729,7 @@ function PromoCard({ promo, onUse, onDiscover, disabled, favorited, onToggleFav 
               shareLink({
                 title: `${promo.title} — La Place`,
                 text:  `${promo.title}${promo.etablissement ? ' chez ' + promo.etablissement.nom : ''}`,
-                url:   `https://laplaceduvillage.app/promotions?id=${promo.id}`,
+                url:   `${SITE}/promotions?id=${promo.id}`,
               })
             }}
             className="flex h-7 w-7 items-center justify-center rounded-full border-none bg-white/90 text-texte"

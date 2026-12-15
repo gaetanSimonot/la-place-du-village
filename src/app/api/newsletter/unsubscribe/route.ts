@@ -7,7 +7,7 @@ import { supabaseAdmin } from '@/lib/supabase-admin'
  *  - GET   ?token=… → désabo + redirection vers la page de confirmation.
  * Idempotent (un token déjà désabonné ne plante pas).
  */
-const SITE = 'https://laplaceduvillage.app'
+import { SITE } from '@/lib/site'
 
 async function unsubscribe(token: string): Promise<void> {
   if (!token) return

@@ -32,9 +32,11 @@ import MaintenanceGate from '@/components/MaintenanceGate'
 import PromoSplashGate from '@/components/PromoSplashGate'
 import MenuAppuiLong from '@/components/MenuAppuiLong'
 import VersionAJour from '@/components/VersionAJour'
+import BandeauDemenagement from '@/components/BandeauDemenagement'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { Toaster } from 'sonner'
+import { SITE } from '@/lib/site'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 /*
@@ -105,7 +107,7 @@ export const metadata: Metadata = {
   description: 'Les événements, commerces et annonces autour de Ganges (Hérault).',
   applicationName: NOM,
   manifest: '/manifest.json',
-  metadataBase: new URL('https://laplaceduvillage.app'),
+  metadataBase: new URL(SITE),
   // Canonique explicite (sans www), PROPRE À CHAQUE PAGE : './' se résout
   // sur le chemin de la page qui s'affiche, sans ses paramètres. Avant, une
   // adresse fixe vers l'accueil était héritée par toutes les pages : chaque
@@ -118,7 +120,7 @@ export const metadata: Metadata = {
     title: NOM,
     siteName: NOM,
     description: 'Les événements, commerces et annonces autour de Ganges (Hérault).',
-    url: 'https://laplaceduvillage.app',
+    url: SITE,
     locale: 'fr_FR',
     type: 'website',
     // Image de partage par défaut (racine + pages d'index). JPG compressé
@@ -169,7 +171,7 @@ export const metadata: Metadata = {
   },
 }
 
-const SITE_URL = 'https://laplaceduvillage.app/'
+const SITE_URL = `${SITE}/`
 
 /**
  * Ce que Google lit pour nommer le site dans ses résultats.
@@ -268,6 +270,8 @@ export default function RootLayout({
         <MenuAppuiLong />
         {/* Ouverte sur une vieille copie (réseau lent) : se recharge seule. */}
         <VersionAJour />
+        {/* Sur l'ancien domaine seulement : « La Place déménage ». */}
+        <BandeauDemenagement />
         <SWRProvider>
         {/* La radio en direct survit a la navigation : montee ICI, elle n'est
             jamais demontee par un changement de page. */}

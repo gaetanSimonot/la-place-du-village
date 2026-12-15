@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useAnnonceFavorites } from '@/hooks/useAnnonceFavorites'
 import { shareLink } from '@/lib/share'
+import { SITE } from '@/lib/site'
 import {
   getPrixAffiche,
   getNextDropDate,
@@ -129,7 +130,7 @@ export default function AnnonceCard({ annonce }: Props) {
                 shareLink({
                   title: annonce.titre,
                   text:  `${annonce.titre} — ${getPrixAffiche(annonce)}${annonce.ville ? ' • ' + annonce.ville : ''}`,
-                  url:   `https://laplaceduvillage.app/annonces/${annonce.id}`,
+                  url:   `${SITE}/annonces/${annonce.id}`,
                 })
               }}
               className="flex h-7 w-7 items-center justify-center rounded-full"

@@ -4,6 +4,7 @@ import { supabaseAdmin } from '@/lib/supabase-admin'
 import { requireUser } from '@/lib/server-auth'
 import { findOffer } from '@/lib/boost'
 import { SLOT_ALLOWED_TYPES, type FeaturedContentType } from '@/lib/featured'
+import { SITE } from '@/lib/site'
 
 /**
  * POST — démarre un Stripe Checkout en mode 'payment' (one-shot) pour booster un contenu.
@@ -52,7 +53,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: prErr?.message ?? 'Erreur création purchase' }, { status: 500 })
   }
 
-  const origin = req.headers.get('origin') ?? 'https://laplaceduvillage.app'
+  const origin = req.headers.get('origin') ?? SITE
   const successUrl = body?.success_url ?? `${origin}/?boost=success`
   const cancelUrl  = body?.cancel_url  ?? `${origin}/?boost=cancel`
 

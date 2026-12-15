@@ -17,13 +17,14 @@
 import webpush from 'web-push'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import { notifPhrase, notifUrl } from '@/lib/notifRouting'
+import { COURRIER_LETTRE } from '@/lib/site'
 
 let configured = false
 function ensureConfigured(): boolean {
   if (configured) return true
   const pub = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
   const priv = process.env.VAPID_PRIVATE_KEY
-  const subject = process.env.VAPID_SUBJECT || 'mailto:lettre@laplaceduvillage.app'
+  const subject = process.env.VAPID_SUBJECT || `mailto:${COURRIER_LETTRE}`
   if (!pub || !priv) {
     console.warn('[push] VAPID keys manquantes — push désactivé')
     return false

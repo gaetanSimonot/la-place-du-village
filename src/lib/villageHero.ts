@@ -1,4 +1,5 @@
 import type { EmbedKind } from '@/components/EmbedPicker'
+import { DOMAINE, ANCIENS_DOMAINES } from '@/lib/site'
 
 /**
  * LE HÉROS DU VILLAGE — un encart mis en avant, en tête de la page Village.
@@ -182,12 +183,13 @@ export function herosExterne(h: HerosVillage): boolean {
 
 /**
  * Un lien saisi à la main qui pointe vers La Place elle-même
- * (« https://laplaceduvillage.app/agenda/cevennes/noel », ou « /agenda/… »)
+ * (« https://laplacelocale.app/agenda/cevennes/noel », ou « /agenda/… » ;
+ * les liens vers l'ancien domaine, qui redirige, comptent aussi)
  * est une page de l'app : on garde le chemin, il s'ouvre DANS l'app. Traité
  * en lien externe, il ouvrait un onglet neuf — sur l'app installée, il
  * relançait l'application. null : vraiment un autre site.
  */
-const DOMAINES_PROPRES = new Set(['laplaceduvillage.app', 'www.laplaceduvillage.app'])
+const DOMAINES_PROPRES = new Set([DOMAINE, `www.${DOMAINE}`, ...ANCIENS_DOMAINES])
 export function cheminInterne(url: string): string | null {
   const u = url.trim()
   if (u.startsWith('/') && !u.startsWith('//')) return u

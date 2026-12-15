@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import TopicClient from './client'
+import { SITE } from '@/lib/site'
 
 type Props = { params: Promise<{ id: string }> }
 
@@ -14,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!data?.titre) return { title: 'La Place Publique' }
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://laplaceduvillage.app'
+  const appUrl = SITE
   // 1ère photo du sujet (media jsonb : { t: 'photo', url }) → vignette de partage,
   // sinon fallback logo.
   const media = (data.media ?? []) as Array<{ t?: string; url?: string }>

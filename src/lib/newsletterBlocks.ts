@@ -76,7 +76,7 @@ export function genId(): string {
   try { return crypto.randomUUID() } catch { return `b${Date.now()}${Math.floor(Math.random() * 1e6)}` }
 }
 
-const SITE = 'https://laplaceduvillage.app'
+import { SITE } from './site'
 
 /** Crée un bloc neuf avec ses valeurs par défaut. */
 export function makeBlock(type: BlockType): NewsletterBlock {

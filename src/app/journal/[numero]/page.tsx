@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { supabaseAdmin } from '@/lib/supabase-admin'
+import { SITE } from '@/lib/site'
 import JournalPageClient, {
   type JournalRow, type ArchiveEntry,
   type EventEntry, type AnnonceEntry, type PromoEntry, type SpotlightEntry, type ArticleEntry,
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!data) return { title: `Journal n°${n} — La Place` }
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://laplaceduvillage.app'
+  const appUrl = SITE
   const imageUrl = data.cover_image_url ?? `${appUrl}/logo.png`
 
   return {

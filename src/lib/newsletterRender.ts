@@ -15,7 +15,7 @@ import type { NewsletterBlock, ContentItem } from '@/lib/newsletterBlocks'
 import { getContent, getSemaineChiffres } from '@/lib/newsletterContent'
 import type { Categorie } from '@/lib/types'
 
-const SITE = 'https://laplaceduvillage.app'
+import { SITE } from '@/lib/site'
 
 /** Actifs servis par le site — jamais inlinés : ils ne pèsent pas dans l'email. */
 const IMAGE_SEMAINE = `${SITE}/nl-hero.jpg`

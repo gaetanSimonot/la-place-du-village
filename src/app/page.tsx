@@ -51,6 +51,7 @@ import { FOND_VILLAGE_THEME } from '@/lib/themeSaisonnier'
 import { lireConfigsClient } from '@/lib/configClient'
 import { correspond, scoreCorrespondance } from '@/lib/recherche'
 import LogoSite from '@/components/LogoSite'
+import { SITE } from '@/lib/site'
 
 
 /**
@@ -879,7 +880,7 @@ export default function HomePage() {
    * reçoit à trouver seul comment installer.
    */
   const partagerApp = useCallback(async () => {
-    const url = 'https://laplaceduvillage.app/app'
+    const url = `${SITE}/app`
     const titre = 'La Place'
     const texte = 'Tout ce qui se passe autour de Ganges — événements, commerces, bons plans.'
     trackEvent('partage_app', { source: 'topbar' })

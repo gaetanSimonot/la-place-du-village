@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase'
 import { signalerFavori } from '@/hooks/useFavori'
 import { shareLink } from '@/lib/share'
 import type { PromoDecouverte } from '@/components/DiscoverPromoModal'
+import { SITE } from '@/lib/site'
 
 /**
  * LE MODE « BONS PLANS » DE LA CARTE (page d'accueil, molette du haut).
@@ -282,7 +283,7 @@ export function ListeBonsPlans({ promos, chargement, favIds, onFavori, onLocalis
                       shareLink({
                         title: `${p.title} — La Place`,
                         text:  `${p.title}${p.etablissement ? ' chez ' + p.etablissement.nom : ''}`,
-                        url:   `https://laplaceduvillage.app/promotions?id=${p.id}`,
+                        url:   `${SITE}/promotions?id=${p.id}`,
                       })
                     }}>
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6B5E4E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

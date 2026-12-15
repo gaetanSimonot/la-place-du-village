@@ -49,7 +49,7 @@ export function logoLayer(logoUri, position, W, H, dims) {
   return Box({ position: 'absolute', display: 'flex', ...vert, ...horiz }, img);
 }
 
-// Bandeau plateforme permanent (laplaceduvillage.app).
+// Bandeau plateforme permanent (laplacelocale.app).
 export function footerBar(p, W, Hf, u, { name, tagline }) {
   return Box(
     {

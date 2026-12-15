@@ -7,7 +7,7 @@ import { renderNewsletterBody, renderInviteBody, wrapNewsletter } from '@/lib/ne
 import { setCurrentEdition, welcomeBacklog, DAILY_LIMIT } from '@/lib/newsletterWelcome'
 import type { NewsletterBlock } from '@/lib/newsletterBlocks'
 
-const SITE = 'https://laplaceduvillage.app'
+import { SITE } from '@/lib/site'
 const subscribeButton = (token: string) =>
   `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:18px auto"><tr><td style="border-radius:12px;background:#E8622A"><a href="${SITE}/newsletter?token=${token}&a=subscribe" style="display:inline-block;padding:14px 28px;color:#fff;font-weight:800;text-decoration:none;border-radius:12px">Je m’abonne à la newsletter</a></td></tr></table>`
 

@@ -5,6 +5,7 @@ import { ETAB_TYPES } from '@/lib/etablissement-types'
 import type { EtablissementType } from '@/lib/types'
 import EntityQuickView from '@/components/EntityQuickView'
 import { shareLink } from '@/lib/share'
+import { SITE } from '@/lib/site'
 
 /**
  * LA FENÊTRE « DÉCOUVRIR » D'UN BON PLAN : encart promo + mini fiche du
@@ -78,7 +79,7 @@ export default function DiscoverPromoModal({
               onClick={() => shareLink({
                 title: `${promo.title} — La Place`,
                 text:  `${promo.title}${promo.etablissement ? ' chez ' + promo.etablissement.nom : ''}`,
-                url:   `https://laplaceduvillage.app/promotions?id=${promo.id}`,
+                url:   `${SITE}/promotions?id=${promo.id}`,
               })}
               className="flex h-9 w-9 items-center justify-center rounded-full border border-bord bg-white text-texte"
             >

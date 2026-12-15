@@ -7,6 +7,7 @@ import { useTerritoire } from '@/components/TerritoireProvider'
 import { useAuth } from '@/hooks/useAuth'
 import { authedFetch } from '@/lib/swr-fetchers'
 import { uploadViaSignedUrl, compressImage } from '@/lib/clientUpload'
+import { COURRIER_LETTRE } from '@/lib/site'
 import { makeBlock, starterBlocks, BLOCK_LABELS, type NewsletterBlock, type BlockType , empreinteLettre } from '@/lib/newsletterBlocks'
 
 type Audience = 'subscribers' | 'non_subscribers'
@@ -348,7 +349,7 @@ export default function NewsletterAdminClient() {
       <div className="px-4 pt-5">
         <button onClick={send} disabled={sending} className="flex w-full items-center justify-center rounded-2xl border-none bg-primary py-3.5 text-[14px] font-extrabold text-white disabled:opacity-60">{sending ? 'Envoi…' : `Envoyer à ${recipientCount} destinataire${recipientCount > 1 ? 's' : ''}`}</button>
         <p className="mt-2 text-center text-[11px]" style={{ color: saveState === 'echec' ? '#C0392B' : undefined }}>
-          <span className="text-texte-doux">Depuis lettre@laplaceduvillage.app · </span>
+          <span className="text-texte-doux">Depuis {COURRIER_LETTRE} · </span>
           {saveState === 'saving' ? <span className="text-texte-doux">enregistrement…</span>
             : saveState === 'echec' ? <b>NON ENREGISTRÉ — vérifie ta connexion</b>
             : <span className="text-texte-doux">enregistré sur le serveur ✓</span>}

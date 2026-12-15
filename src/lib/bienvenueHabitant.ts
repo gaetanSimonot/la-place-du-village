@@ -13,6 +13,7 @@ import { supabaseAdmin } from '@/lib/supabase-admin'
 import { sendEmail } from '@/lib/email'
 import { notifyUser } from '@/lib/server-auth'
 import { GABARIT_BIENVENUE_HABITANT } from '@/lib/gabaritBienvenueHabitant'
+import { versDomaineActuel } from '@/lib/site'
 
 export const SUJET_BIENVENUE_HABITANT = 'Bienvenue sur La Place ! Votre abonnement Habitant est actif'
 
@@ -30,7 +31,7 @@ function prenomDe(nom: string | null): string | null {
 
 export function htmlBienvenueHabitant(nomAffiche: string | null): string {
   const prenom = prenomDe(nomAffiche)
-  return GABARIT_BIENVENUE_HABITANT.replace('{{VIRGULE_PRENOM}}', prenom ? `, ${esc(prenom)}` : '')
+  return versDomaineActuel(GABARIT_BIENVENUE_HABITANT).replace('{{VIRGULE_PRENOM}}', prenom ? `, ${esc(prenom)}` : '')
 }
 
 /**

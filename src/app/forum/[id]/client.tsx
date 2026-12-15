@@ -15,6 +15,7 @@ import FeatureButton from '@/components/FeatureButton'
 import { type ForumTopic, type ForumComment, forumRelativeDate } from '@/lib/forum'
 import { chargerIdentitesEtab } from '@/lib/identite'
 import IdentitePicker from '@/components/IdentitePicker'
+import { SITE } from '@/lib/site'
 
 export default function TopicClient({ id }: { id: string }) {
   const router = useRouter()
@@ -177,7 +178,7 @@ export default function TopicClient({ id }: { id: string }) {
     shareLink({
       title: topic?.titre ?? 'La Place Publique',
       text: 'Une discussion sur La Place',
-      url: `https://laplaceduvillage.app/forum/${id}`,
+      url: `${SITE}/forum/${id}`,
     })
   }
 
