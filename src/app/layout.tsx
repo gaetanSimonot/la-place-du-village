@@ -83,13 +83,14 @@ const montserrat = Montserrat({
 })
 
 /*
- * LE NOM PUBLIC EST « LA PLACE ». L'ANCIEN RESTE TROUVABLE.
+ * LE NOM PUBLIC EST « LA PLACE ».
  *
  * Google construit le nom du site à partir de quatre signaux, dans cet ordre :
  * la donnée structurée `WebSite.name`, `og:site_name`, le `<title>` de la page
- * d'accueil, puis `<meta name="application-name">`. Les quatre disent « La
- * Place » — s'ils se contredisaient, Google trancherait tout seul, et pas
- * forcément dans le bon sens.
+ * d'accueil, puis `<meta name="application-name">`. Tous disent « La Place » ;
+ * le titre de l'accueil (src/app/page.tsx, 15/12/2026) commence par « La
+ * Place · » avant sa précision. S'ils se contredisaient, Google trancherait
+ * tout seul, et pas forcément dans le bon sens.
  *
  * L'ancien nom n'apparaît plus nulle part dans le HTML servi : ni dans la
  * description (« anciennement… » retiré le 14/12/2026, accord avec
