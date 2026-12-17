@@ -12,7 +12,9 @@ import { ANCIENS_DOMAINES, DOMAINE, SITE } from '@/lib/site'
 import { COOKIE_APP_ANDROID, ECRAN_ANDROID_ACTIF, REDIRECTION_ACTIVE, PAQUET_ANDROID, PARAM_DEMENAGE, REFERER_APP_ANDROID } from '@/lib/bascule'
 
 type Ecran = 'android' | 'iphone' | null
-const CREME = '#FBF1DD', TERRA = '#C14A2B', ENCRE = '#2E211A', VERT = '#3E7A52'
+// Couleurs de l'app (globals.css : --orange, --vert, --texte) + jaune des fanions.
+const ORANGE = '#C84B2F', VERT = '#2D5A3D', JAUNE = '#E9B23A', ENCRE = '#1A1209', DOUX = '#7A6A5A'
+const VERT_BOUTON = '#3A7955'
 
 function detecter(): Ecran {
   const params = new URLSearchParams(window.location.search)
@@ -57,6 +59,7 @@ export default function EcranBascule() {
   const cible = SITE + chemin
   const versNavigateur = `intent://${DOMAINE}${chemin}#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(cible)};end`
   const versPlay = `https://play.google.com/store/apps/details?id=${PAQUET_ANDROID}`
+  const domaine = <strong style={{ color: ENCRE }}>{DOMAINE}</strong>
 
   return (
     <div
@@ -64,58 +67,128 @@ export default function EcranBascule() {
       aria-modal="true"
       aria-labelledby="bascule-titre"
       style={{
-        position: 'fixed', inset: 0, zIndex: 2147483600, background: CREME, color: ENCRE,
-        display: 'flex', alignItems: 'center', justifyContent: 'center', overflowY: 'auto',
-        padding: 'max(24px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom))',
-        fontFamily: 'inherit',
+        position: 'fixed', inset: 0, zIndex: 2147483600, overflowY: 'auto', color: ENCRE,
+        background: 'linear-gradient(180deg, #FDF7EC 0%, #F6E5C8 100%)', fontFamily: 'inherit',
       }}
     >
-      <div style={{ width: '100%', maxWidth: 420, textAlign: 'center' }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icons/icon-192.png" alt="" width={72} height={72} style={{ borderRadius: 18 }} />
+      <Guirlande />
+      <div style={{
+        minHeight: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center',
+        padding: 'max(84px, calc(env(safe-area-inset-top) + 72px)) 28px max(28px, env(safe-area-inset-bottom))',
+        boxSizing: 'border-box', textAlign: 'center',
+      }}>
+        <div style={{ width: '100%', maxWidth: 360 }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icons/icon-512.png" alt="" width={112} height={112}
+            style={{ display: 'block', margin: '0 auto', borderRadius: 26, boxShadow: '0 14px 32px rgba(200,75,47,0.22)' }} />
+          <div style={{ marginTop: 14, fontFamily: 'var(--font-display), inherit', fontWeight: 800, fontSize: 22, color: ORANGE, lineHeight: 1.1 }}>
+            La Place
+          </div>
+          <div style={{ marginTop: 4, fontFamily: 'var(--font-hand), Caveat, cursive', fontWeight: 500, fontSize: 19, color: VERT, lineHeight: 1.1 }}>
+            Bienvenue chez vous.
+          </div>
+          <div style={{ width: 34, height: 3, borderRadius: 999, background: ORANGE, margin: '18px auto 0' }} />
 
-        {ecran === 'android' ? (
-          <>
-            <h1 id="bascule-titre" style={{ margin: '18px 0 8px', fontSize: 24, fontWeight: 800, color: TERRA }}>
-              Mettez à jour l&apos;app
-            </h1>
-            <p style={{ margin: '0 0 22px', fontSize: 15.5, lineHeight: 1.5 }}>
-              La Place a une nouvelle adresse : <strong>{DOMAINE}</strong>. Cette version de l&apos;app ne fonctionne plus.
-              Installez la mise à jour, puis reconnectez-vous une fois.
-            </p>
-            <a href={versPlay} style={bouton}>Mettre à jour sur Google Play</a>
-            <p style={{ margin: '14px 0 0', fontSize: 14 }}>
-              <a href={versNavigateur} target="_blank" rel="noopener" style={{ color: ENCRE }}>
-                ou ouvrez <strong>{DOMAINE}</strong> dans votre navigateur
-              </a>
-            </p>
-          </>
-        ) : (
-          <>
-            <h1 id="bascule-titre" style={{ margin: '18px 0 8px', fontSize: 24, fontWeight: 800, color: TERRA }}>
-              Réinstallez La Place
-            </h1>
-            <p style={{ margin: '0 0 16px', fontSize: 15.5, lineHeight: 1.5 }}>
-              La Place a une nouvelle adresse : <strong>{DOMAINE}</strong>. L&apos;icône de votre écran d&apos;accueil
-              pointe vers l&apos;ancienne. Remplacez-la en quatre gestes :
-            </p>
-            <ol style={{ listStyle: 'decimal', textAlign: 'left', margin: '0 0 22px', paddingLeft: 22, fontSize: 15, lineHeight: 1.6 }}>
-              <li>Ouvrez <strong>{DOMAINE}</strong> dans <strong>Safari</strong></li>
-              <li>Touchez le bouton <strong>Partager</strong></li>
-              <li>Choisissez <strong>« Sur l&apos;écran d&apos;accueil »</strong></li>
-              <li>Supprimez l&apos;ancienne icône</li>
-            </ol>
-            <button onClick={() => setEcran(null)} style={{ ...bouton, border: 0, width: '100%', cursor: 'pointer' }}>
-              J&apos;ai compris
-            </button>
-          </>
-        )}
+          <h1 id="bascule-titre" style={{
+            margin: '20px 0 10px', fontFamily: 'var(--font-display), inherit', fontWeight: 800,
+            fontSize: 26, letterSpacing: '-0.02em', lineHeight: 1.15, color: ENCRE,
+          }}>
+            La Place fait peau neuve
+          </h1>
+
+          {ecran === 'android' ? (
+            <>
+              <p style={texte}>
+                Nouveau nom, nouveau logo, nouvelle adresse&nbsp;: {domaine}. Pour continuer, installez la mise à jour.
+              </p>
+              <Etapes etapes={[
+                <>Mettez à jour l&apos;app sur <strong>Google Play</strong></>,
+                <>Reconnectez-vous <strong>une seule fois</strong></>,
+              ]} />
+              <a href={versPlay} style={bouton}>Mettre à jour sur Google Play</a>
+              <p style={{ margin: '14px 0 0', fontSize: 13, lineHeight: 1.3, color: DOUX }}>
+                ou ouvrez{' '}
+                <a href={versNavigateur} target="_blank" rel="noopener" style={{ color: VERT_BOUTON, fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: 2 }}>{DOMAINE}</a>
+                {' '}dans votre navigateur
+              </p>
+            </>
+          ) : (
+            <>
+              <p style={texte}>
+                Nouvelle adresse&nbsp;: {domaine}. Votre icône pointe encore vers l&apos;ancienne&nbsp;: remplacez-la en 4 gestes.
+              </p>
+              <Etapes etapes={[
+                <>Ouvrez <strong>{DOMAINE}</strong> dans Safari</>,
+                <>Touchez le bouton <strong>Partager</strong></>,
+                <>Choisissez <strong>« Sur l&apos;écran d&apos;accueil »</strong></>,
+                <>Supprimez l&apos;ancienne icône</>,
+              ]} />
+              <button onClick={() => setEcran(null)} style={{ ...bouton, border: 0, width: '100%', cursor: 'pointer' }}>
+                J&apos;ai compris
+              </button>
+            </>
+          )}
+        </div>
       </div>
     </div>
   )
 }
 
+function Etapes({ etapes }: { etapes: React.ReactNode[] }) {
+  return (
+    <ol style={{ listStyle: 'none', margin: '24px 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 10, textAlign: 'left' }}>
+      {etapes.map((contenu, i) => (
+        <li key={i} style={{
+          display: 'flex', alignItems: 'center', gap: 11, background: '#fff', borderRadius: 16,
+          padding: '12px 13px', minHeight: 52, boxSizing: 'border-box',
+          boxShadow: '0 2px 10px rgba(120,90,50,0.06)', fontSize: 14.5, lineHeight: 1.3, color: ENCRE,
+        }}>
+          <span aria-hidden="true" style={{
+            flex: '0 0 28px', width: 28, height: 28, borderRadius: '50%', background: '#E8F2EB', color: VERT,
+            display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 14,
+          }}>{i + 1}</span>
+          <span>{contenu}</span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+/** Fanions orange, vert, jaune sur une ficelle courbe (Bézier quadratique). */
+function Guirlande() {
+  // Dessinée à la largeur réelle de l'écran : fanions de taille fixe, leur
+  // nombre suit la largeur (11 sur un téléphone de 375 px).
+  const [L, setL] = useState(375)
+  useEffect(() => {
+    const mesurer = () => setL(window.innerWidth)
+    mesurer()
+    window.addEventListener('resize', mesurer)
+    return () => window.removeEventListener('resize', mesurer)
+  }, [])
+  const y0 = 28, yC = 78, larg = 19, haut = 17, n = Math.max(5, Math.round(L / 34))
+  const fanions = Array.from({ length: n }, (_, i) => {
+    const t = (i + 0.5) / n
+    const x = 2 * (1 - t) * t * (L / 2) + t * t * L
+    const y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * yC + t * t * y0
+    const angle = Math.atan2(2 * (1 - t) * (yC - y0) + 2 * t * (y0 - yC), L) * 180 / Math.PI
+    return { x, y, angle, couleur: [ORANGE, VERT_BOUTON, JAUNE][i % 3] }
+  })
+  return (
+    <svg viewBox={`0 0 ${L} 70`} width={L} height={70} aria-hidden="true"
+      style={{ position: 'absolute', top: 'env(safe-area-inset-top)', left: 0, display: 'block', pointerEvents: 'none' }}>
+      <path d={`M0 ${y0} Q${L / 2} ${yC} ${L} ${y0}`} fill="none" stroke="#D8C3A0" strokeWidth={1.5} />
+      {fanions.map((f, i) => (
+        <polygon key={i} points={`${-larg / 2},0 ${larg / 2},0 0,${haut}`} fill={f.couleur}
+          transform={`translate(${f.x.toFixed(1)} ${f.y.toFixed(1)}) rotate(${f.angle.toFixed(1)})`} />
+      ))}
+    </svg>
+  )
+}
+
+const texte: React.CSSProperties = { margin: 0, fontSize: 15, lineHeight: 1.55, color: '#4A3F35' }
+
 const bouton: React.CSSProperties = {
-  display: 'block', textAlign: 'center', background: VERT, color: '#fff', fontWeight: 700, fontSize: 16,
-  padding: '13px 16px', borderRadius: 999, textDecoration: 'none', fontFamily: 'inherit',
+  display: 'block', textAlign: 'center', background: VERT_BOUTON, color: '#fff', fontWeight: 800, fontSize: 17,
+  padding: '16px', borderRadius: 999, textDecoration: 'none', fontFamily: 'var(--font-display), inherit',
+  boxShadow: '0 10px 22px rgba(58,121,85,0.25)', boxSizing: 'border-box',
 }
