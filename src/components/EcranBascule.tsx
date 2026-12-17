@@ -3,15 +3,19 @@
  * Les deux écrans de la bascule de domaine (règles : src/lib/bascule.ts).
  *  - « android » (interrupteur ECRAN_ANDROID) : app Android v10 sur l'ancien
  *    domaine. Plein écran, sans fermeture : l'ancienne adresse est finie pour elle.
+ *    Après « Mettre à jour », il passe à « rouvrir » : Android garde ouverte
+ *    l'ancienne page après la mise à jour, il faut fermer l'app et la rouvrir
+ *    (une page ne peut pas fermer l'app elle-même : testé, Chrome refuse).
  *  - « iphone » (interrupteur REDIRECTION) : app iPhone arrivée par la 301
  *    (?demenage=1). Fermable.
- * Aperçu, interrupteurs éteints : ?apercu-bascule=android | iphone
+ * Aperçu, interrupteurs éteints : ?apercu-bascule=android | rouvrir | iphone
  */
 import { useEffect, useState } from 'react'
 import { ANCIENS_DOMAINES, DOMAINE, SITE } from '@/lib/site'
 import { COOKIE_APP_ANDROID, ECRAN_ANDROID_ACTIF, REDIRECTION_ACTIVE, PAQUET_ANDROID, PARAM_DEMENAGE, REFERER_APP_ANDROID } from '@/lib/bascule'
 
-type Ecran = 'android' | 'iphone' | null
+type Ecran = 'android' | 'rouvrir' | 'iphone' | null
+const CLE_MAJ_LANCEE = 'lp-bascule-maj-lancee'
 // Couleurs de l'app (globals.css : --orange, --vert, --texte) + jaune des fanions.
 const ORANGE = '#C84B2F', VERT = '#2D5A3D', JAUNE = '#E9B23A', ENCRE = '#1A1209', DOUX = '#7A6A5A'
 const VERT_BOUTON = '#3A7955'
@@ -19,7 +23,7 @@ const VERT_BOUTON = '#3A7955'
 function detecter(): Ecran {
   const params = new URLSearchParams(window.location.search)
   const apercu = params.get('apercu-bascule')
-  if (apercu === 'android' || apercu === 'iphone') return apercu
+  if (apercu === 'android' || apercu === 'rouvrir' || apercu === 'iphone') return apercu
   const ua = navigator.userAgent
   if (ANCIENS_DOMAINES.includes(window.location.hostname)) {
     if (!ECRAN_ANDROID_ACTIF) return null
@@ -29,7 +33,8 @@ function detecter(): Ecran {
       document.cookie = `${COOKIE_APP_ANDROID}=1; path=/; max-age=31536000; samesite=lax; secure`
     }
     const app = document.cookie.includes(`${COOKIE_APP_ANDROID}=1`)
-    return app && /android/i.test(ua) ? 'android' : null
+    if (!app || !/android/i.test(ua)) return null
+    return sessionStorage.getItem(CLE_MAJ_LANCEE) ? 'rouvrir' : 'android'
   }
   if (REDIRECTION_ACTIVE && window.location.hostname === DOMAINE && params.get(PARAM_DEMENAGE) === '1') {
     const apple = (navigator as { vendor?: string }).vendor === 'Apple Computer, Inc.'
@@ -105,11 +110,29 @@ export default function EcranBascule() {
                 <>Mettez à jour l&apos;app sur <strong>Google Play</strong></>,
                 <>Reconnectez-vous <strong>une seule fois</strong></>,
               ]} />
-              <a href={versPlay} style={bouton}>Mettre à jour sur Google Play</a>
+              <a href={versPlay} style={bouton} onClick={() => {
+                try { sessionStorage.setItem(CLE_MAJ_LANCEE, '1') } catch { /* navigation privée */ }
+                // Le Play Store s'ouvre par-dessus ; l'écran change derrière lui.
+                setTimeout(() => setEcran('rouvrir'), 400)
+              }}>Mettre à jour sur Google Play</a>
               <p style={{ margin: '14px 0 0', fontSize: 13, lineHeight: 1.3, color: DOUX }}>
                 ou ouvrez{' '}
                 <a href={versNavigateur} target="_blank" rel="noopener" style={{ color: VERT_BOUTON, fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: 2 }}>{DOMAINE}</a>
                 {' '}dans votre navigateur
+              </p>
+            </>
+          ) : ecran === 'rouvrir' ? (
+            <>
+              <p style={texte}>
+                Mise à jour installée&nbsp;? Il reste à relancer l&apos;app.
+              </p>
+              <Etapes etapes={[
+                <>Fermez l&apos;app&nbsp;: <strong>balayez-la</strong> dans les applis récentes</>,
+                <>Rouvrez <strong>La Place</strong></>,
+              ]} />
+              <p style={{ margin: 0, fontSize: 13, lineHeight: 1.4, color: DOUX }}>
+                Pas encore mis à jour&nbsp;?{' '}
+                <a href={versPlay} style={{ color: VERT_BOUTON, fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: 2 }}>Ouvrir Google Play</a>
               </p>
             </>
           ) : (
