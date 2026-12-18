@@ -3,9 +3,10 @@
  * Nécessite l'env var RESEND_API_KEY (Vercel).
  * Expéditeur sur le domaine vérifié chez Resend (DOMAINE_COURRIER, src/lib/site.ts).
  */
-import { SITE, COURRIER_LETTRE } from '@/lib/site'
+import { SITE, COURRIER_LETTRE, COURRIER_CONTACT } from '@/lib/site'
 
 const FROM = process.env.NEWSLETTER_FROM ?? `La Place <${COURRIER_LETTRE}>`
+const REPLY_TO = COURRIER_CONTACT
 
 interface Mail { to: string; subject: string; html: string; headers?: Record<string, string> }
 
@@ -28,7 +29,7 @@ export async function sendEmail(mail: Mail): Promise<{ ok: boolean; error?: stri
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: FROM, to: mail.to, subject: mail.subject, html: mail.html, ...(mail.headers ? { headers: mail.headers } : {}) }),
+      body: JSON.stringify({ from: FROM, reply_to: REPLY_TO, to: mail.to, subject: mail.subject, html: mail.html, ...(mail.headers ? { headers: mail.headers } : {}) }),
     })
     if (!r.ok) return { ok: false, error: (await r.text().catch(() => '')).slice(0, 200), statut: r.status }
     return { ok: true, statut: r.status }
@@ -60,7 +61,7 @@ export async function sendBatch(mails: Mail[]): Promise<{ sent: number; error?: 
   if (!key) return { sent: 0, error: 'RESEND_API_KEY manquante' }
   let sent = 0
   for (let i = 0; i < mails.length; i += 100) {
-    const chunk = mails.slice(i, i + 100).map(m => ({ from: FROM, to: m.to, subject: m.subject, html: m.html, ...(m.headers ? { headers: m.headers } : {}) }))
+    const chunk = mails.slice(i, i + 100).map(m => ({ from: FROM, reply_to: REPLY_TO, to: m.to, subject: m.subject, html: m.html, ...(m.headers ? { headers: m.headers } : {}) }))
     try {
       const r = await fetch('https://api.resend.com/emails/batch', {
         method: 'POST',

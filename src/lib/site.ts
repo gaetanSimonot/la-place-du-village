@@ -40,3 +40,5 @@ export function versDomaineActuel(texte: string): string {
 /** Domaine des adresses e-mail (expéditeur, désabonnement, contact push). */
 export const DOMAINE_COURRIER = DOMAINE
 export const COURRIER_LETTRE = `lettre@${DOMAINE_COURRIER}`
+/** Adresse de réponse des envois : les réponses arrivent dans la Gmail de Gaëtan (transfert ImprovMX, MX chez Vercel). */
+export const COURRIER_CONTACT = `contact@${DOMAINE_COURRIER}`
