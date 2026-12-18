@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
   if (!NIVEAUX.has(niveau) || !SLUG.test(slug) || (type && !SLUG.test(type)) || (commune && !SLUG.test(commune))) {
     return NextResponse.json({ error: 'requête invalide' }, { status: 400 })
   }
-  const src = (niveau === 'week-end' ? { niveau, slug } : niveau === 'noel' ? { niveau, slug, type, commune } : { niveau, slug, type }) as SourcePage
+  const src = (niveau === 'commune' ? { niveau, slug, type } : { niveau, slug, type, commune }) as SourcePage
   const liste = await listeDeLaPage(src)
   if (!liste) return NextResponse.json({ error: 'introuvable' }, { status: 404 })
   return NextResponse.json({ evenements: liste.slice(depuis, depuis + PAR_PAGE), total: liste.length })

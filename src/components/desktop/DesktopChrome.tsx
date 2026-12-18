@@ -65,6 +65,18 @@ const PLUS: { label: string; href: string; vue?: string }[] = [
   // village, et personne ne sait ce que le menu promet en le lisant.
 ]
 
+/**
+ * Sous un trait, en plus discret : le contact et les pages légales. Sur
+ * mobile ils sont derrière le « i » (AppInfoModal) ; sur ordinateur le pied
+ * de page les porte, mais il est absent de l'écran d'accueil (la carte).
+ */
+const PLUS_INFOS: { label: string; href: string }[] = [
+  { label: 'Nous écrire',              href: '/support' },
+  { label: 'Mentions légales',         href: '/mentions-legales' },
+  { label: 'Confidentialité',          href: '/politique-confidentialite' },
+  { label: 'Conditions d’utilisation', href: '/cgu' },
+]
+
 function IconeChevron({ ouvert }: { ouvert: boolean }) {
   return (
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -209,6 +221,10 @@ export default function DesktopChrome() {
                 <div className="pcv-plusM" role="menu">
                   {PLUS.map(l => (
                     <Link key={l.href} href={l.href} role="menuitem" onClick={() => changerVue(l.vue)}>{l.label}</Link>
+                  ))}
+                  <div className="pcv-plusSep" role="separator" />
+                  {PLUS_INFOS.map(l => (
+                    <Link key={l.href} href={l.href} role="menuitem" className="pcv-plusInfo">{l.label}</Link>
                   ))}
                 </div>
               )}

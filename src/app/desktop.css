@@ -160,6 +160,8 @@
     text-decoration: none; white-space: nowrap; transition: background .12s;
   }
   .pcv-plusM a:hover { background: #F7F1E6; color: #2D5A3D; }
+  .pcv-plusSep { height: 1px; background: #EFE7DA; margin: 6px 8px; }
+  .pcv-plusM a.pcv-plusInfo { padding: 6px 12px; font-size: 12px; font-weight: 500; color: #7A6A5A; }
 
   /* Recherche */
   .pcv-srch {

@@ -43,7 +43,8 @@ export default function PageAgendaPublic({ titre, resume, evenements, total, sou
    * La mise en page ordinateur refondue (maquette « noel-pc-equilibre ») :
    * pas de 2e barre, héros sur 2 colonnes, programme avec colonne de filtres
    * collante, cartouches sur 2 colonnes, titres vivants. Rien ne change sur
-   * téléphone. Seule la page de Noël la demande pour l'instant.
+   * téléphone. Noël, territoire, commune et week-end la demandent (17/12) ;
+   * les pages d'un seul type, pas encore.
    */
   ordinateur?: boolean
   /** Le H1 mis en forme (Noël : « dans les <em>Cévennes</em> ») ; `titre` sinon. */
@@ -89,6 +90,7 @@ export default function PageAgendaPublic({ titre, resume, evenements, total, sou
     <main className={`min-h-[100dvh] bg-creme font-inter text-texte${ordinateur ? ' pap-pc lpv-titre-pc' : ''}`} style={{ paddingBottom: `calc(${NAV_H + 24}px + env(safe-area-inset-bottom))` }}>
       {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: enJsonLd(ld) }} />}
       {ordinateur && <style>{CSS_PC}</style>}
+      {programme && <style>{CSS_PROG_TEL}</style>}
 
       {/* L'en-tête de la carte : logo, Partager. Sur ordinateur (mise en page
           refondue), doublon de l'en-tête du site : masqué. */}
@@ -140,7 +142,7 @@ export default function PageAgendaPublic({ titre, resume, evenements, total, sou
         {/* Les types, en haut, comme les filtres de l'agenda — mais chacun est
             une page (« Ateliers à Ganges »), donc un vrai lien pour Google. */}
         {onglets.length > 1 && <div className="pap-types">{ordinateur && <span className="pap-lbl">Type</span>}<OngletsPages onglets={onglets} garderDefilement={garderDefilement} /></div>}
-        {filtreCommune && filtreCommune.communes.length > 1 && <div className="pap-com">{ordinateur && <span className="pap-lbl">Commune</span>}<FiltreCommune {...filtreCommune} garderDefilement={garderDefilement} /></div>}
+        {filtreCommune && filtreCommune.communes.length > 1 && <div className="pap-com">{ordinateur && <span className="pap-lbl">Commune</span>}<FiltreCommune garderDefilement={garderDefilement} {...filtreCommune} /></div>}
         </div>
 
         <div className="pap-main px-3 pt-4">
@@ -155,7 +157,7 @@ export default function PageAgendaPublic({ titre, resume, evenements, total, sou
         </div>
       </div>
 
-      {liens.map(g => (
+      {liens.filter(g => g.liens.length > 0).map(g => (
         <nav key={g.titre} aria-label={g.titre} className="pap-liens mt-7 px-4">
           {/* Avec la vitrine (Noël), les titres s'allument au défilement comme sur le Village (NoelVitrine). */}
           <h2 className="m-0 font-title text-[16px]" style={{ color: '#1A1209' }}>{vitrine ? <TitreVivant texte={g.titre} /> : g.titre}</h2>
@@ -191,6 +193,29 @@ export default function PageAgendaPublic({ titre, resume, evenements, total, sou
     </main>
   )
 }
+
+/** « Que faire dans les Cévennes ? » → le nom du lieu en couleur, comme à Noël. */
+export function TitreEnCouleur({ texte: brut, nom }: { texte: string; nom: string }) {
+  // Le « ? » ne part jamais seul à la ligne.
+  const texte = brut.replace(/ ([?!:;])/g, ' $1')
+  const i = texte.lastIndexOf(nom)
+  if (i < 0) return <>{texte}</>
+  return <>{texte.slice(0, i)}<em style={{ fontStyle: 'normal', color: '#C84B2F' }}>{nom}</em>{texte.slice(i + nom.length)}</>
+}
+
+/*
+ * Téléphone : arrivé à « Tout le programme », son en-tête (titre, types,
+ * commune) se colle sous la barre du logo et la liste défile dessous — les
+ * filtres restent à portée de pouce. La barre fait 38 px de logo + 2 × 8 px
+ * (le haut suit l'encoche) + 1 px de bordure. Le collage s'arrête avec le
+ * bloc blanc du programme (son parent).
+ */
+const CSS_PROG_TEL = `
+@media (max-width:1023px){
+  .pap-prog .pap-side{position:sticky;top:calc(max(8px, env(safe-area-inset-top, 8px)) + 47px);z-index:40;background:#fff;border-radius:24px 24px 0 0;padding-bottom:10px;box-shadow:0 8px 12px -10px rgba(44,28,16,.18)}
+  .pap-prog .pap-progT{padding-top:16px}
+}
+`
 
 /*
  * La mise en page ordinateur refondue (`ordinateur`, page de Noël) — maquette

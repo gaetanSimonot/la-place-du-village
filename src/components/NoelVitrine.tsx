@@ -4,13 +4,17 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { useFavorites } from '@/hooks/useFavorites'
 import ImageVignette from '@/components/ImageVignette'
 import TitreVivant, { useTitresVivants } from '@/components/village/TitreVivant'
+import { CATEGORIES } from '@/lib/categories'
+import type { Categorie } from '@/lib/types'
 
 /**
- * LA VITRINE DE LA PAGE DE NOËL (maquette « B — Les immanquables ») : la
- * sélection en grandes cartes, puis une rangée par catégorie. Les données
- * arrivent toutes préparées du serveur (app/agenda/[territoire]/noel) ;
- * « Les N → » ouvre LA CARTE DE NOËL (mode Noël de la carte, ?noel=1) sur
- * cette catégorie, date « Tout ».
+ * LA VITRINE DES PAGES D'ENTRÉE (maquette de Noël « B — Les immanquables »,
+ * reprise depuis le 17/12 par « Que faire à Ganges », « Que faire dans les
+ * Cévennes », « Ce week-end ») : la sélection en grandes cartes, puis une
+ * rangée par catégorie. Les données arrivent toutes préparées du serveur
+ * (lib/vitrineAgenda) ; « Les N → » ouvre la carte sur cette catégorie (à
+ * Noël : LA CARTE DE NOËL, ?noel=1). Les rangées de Noël ont un sous-titre et
+ * leur fond ; les autres, le titre seul et la couleur de la catégorie.
  *
  * Sur ordinateur (maquette « noel-pc-equilibre ») : le bandeau passe à droite
  * du titre (NoelBandeau, rendu dans le héros du gabarit), les immanquables en
@@ -30,22 +34,29 @@ export interface CarteNoel {
 }
 
 export interface RangeeNoel {
-  cle: 'marche' | 'fete' | 'atelier' | 'concert'
+  cle: Categorie
   titre: string
-  sousTitre: string
-  fond: string
+  /** Noël seulement : les autres pages n'ont que le titre. */
+  sousTitre?: string
+  /** Fond de la pastille ; par défaut, la couleur de la catégorie, très claire. */
+  fond?: string
   n: number
   hrefCarte: string
   cartes: CarteNoel[]
 }
 
-const ICONES: Record<RangeeNoel['cle'], ReactNode> = {
+const ICONES: Partial<Record<Categorie, ReactNode>> = {
   marche: <><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" /><line x1="3" y1="6" x2="21" y2="6" /><path d="M16 10a4 4 0 0 1-8 0" /></>,
   fete: <><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" /><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z" /></>,
   atelier: <><circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><line x1="20" y1="4" x2="8.12" y2="15.88" /><line x1="14.47" y1="14.48" x2="20" y2="20" /><line x1="8.12" y1="8.12" x2="12" y2="12" /></>,
   concert: <><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></>,
+  theatre: <><path d="M4 4h10v6a5 5 0 0 1-10 0z" /><path d="M7 8h.01M11 8h.01" /><path d="M7.5 11.5a2 2 0 0 0 3 0" /><path d="M14 9h6v5a5 5 0 0 1-8.6 3.5" /><path d="M16 13h.01M19 13h.01" /></>,
+  exposition: <><rect x="3" y="4" width="18" height="14" rx="2" /><circle cx="9" cy="9" r="1.6" /><path d="m21 15-5-5-8 8" /><line x1="8" y1="22" x2="16" y2="22" /></>,
+  sante_bien_etre: <><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" /><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" /></>,
+  sport: <><circle cx="12" cy="12" r="9" /><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18M3 12h18" /></>,
 }
-const TEINTE: Record<RangeeNoel['cle'], string> = { marche: '#C77A0A', fete: '#C2185B', atelier: '#2471A3', concert: '#C0392B' }
+/** La teinte de Noël (assortie à son fond), sinon la couleur de la catégorie sur la carte. */
+const TEINTE_NOEL: Partial<Record<Categorie, string>> = { marche: '#C77A0A', fete: '#C2185B', atelier: '#2471A3', concert: '#C0392B' }
 
 /** Vers la carte : on saute l'accueil de la carte, comme le 📍 des cartouches. */
 const versLaCarte = () => { try { sessionStorage.setItem('pdv-vers-evenement', '1') } catch {} }
@@ -121,20 +132,25 @@ function Fleches({ rail }: { rail: React.RefObject<HTMLDivElement> }) {
 /** Une rangée thématique : titre, « Les N → », flèches (ordinateur), le rail. */
 function Rangee({ r }: { r: RangeeNoel }) {
   const rail = useRef<HTMLDivElement>(null)
+  // Avec un sous-titre (Noël), la teinte de Noël sur son fond ; sinon la
+  // couleur de la catégorie sur la carte, sur un fond très clair de la même.
+  const couleur = CATEGORIES[r.cle]?.color ?? '#6B5E4E'
+  const teinte = (r.fond && TEINTE_NOEL[r.cle]) || couleur
+  const fond = r.fond ?? `${couleur}1F`
   return (
     <section aria-labelledby={`nv-${r.cle}`} className="nv-sec">
-      <div className="nv-secH">
+      <div className={`nv-secH${r.sousTitre ? '' : ' nv-secHc'}`}>
         <div style={{ minWidth: 0 }}>
           <div className="nv-l">
-            <span className="nv-ico" style={{ background: r.fond, color: TEINTE[r.cle] }} aria-hidden>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{ICONES[r.cle]}</svg>
+            <span className="nv-ico" style={{ background: fond, color: teinte }} aria-hidden>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{ICONES[r.cle] ?? <circle cx="12" cy="12" r="4" />}</svg>
             </span>
             <div style={{ minWidth: 0 }}>
               <h2 id={`nv-${r.cle}`} className="nv-h2 nv-rg"><TitreVivant texte={r.titre} /></h2>
-              <p className="nv-p nv-pPc">{r.sousTitre}</p>
+              {r.sousTitre && <p className="nv-p nv-pPc">{r.sousTitre}</p>}
             </div>
           </div>
-          <p className="nv-p nv-pTel">{r.sousTitre}</p>
+          {r.sousTitre && <p className="nv-p nv-pTel">{r.sousTitre}</p>}
         </div>
         <div className="nv-shR">
           <Link href={r.hrefCarte} onClick={versLaCarte} className="nv-tous" aria-label={`${r.titre} : les ${r.n} sur la carte`}>
@@ -159,9 +175,11 @@ function Rangee({ r }: { r: RangeeNoel }) {
   )
 }
 
-export default function NoelVitrine({ immanquables, rangees }: {
+export default function NoelVitrine({ immanquables, rangees, accroche = 'Notre sélection de la saison' }: {
   immanquables: CarteNoel[]
   rangees: RangeeNoel[]
+  /** La ligne sous « Les immanquables ». */
+  accroche?: string
 }) {
   const { isFav, toggle } = useFavorites()
   /* Les titres vivants, comme sur le Village : toute la page (vitrine,
@@ -184,7 +202,7 @@ export default function NoelVitrine({ immanquables, rangees }: {
           <div className="nv-secH nv-secH1">
             <div>
               <h2 id="nv-imm" className="nv-h2"><TitreVivant texte="Les immanquables" /></h2>
-              <p className="nv-p">Notre sélection de la saison</p>
+              <p className="nv-p">{accroche}</p>
             </div>
             {/* Ordinateur : une ligne de 3, les flèches font défiler le reste. */}
             {immanquables.length > 3 && (
@@ -253,6 +271,7 @@ const CSS = `
 .nv-pPc,.nv-voir,.nv-nav{display:none}
 .nv-secH{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:26px 16px 10px}
 .nv-secH1{padding-top:18px}
+.nv-secHc{align-items:center}
 .nv-l{display:flex;align-items:center;gap:8px}
 .nv-ico{width:26px;height:26px;flex:none;border-radius:8px;display:flex;align-items:center;justify-content:center}
 .nv-shR{flex:none;display:flex;align-items:center;gap:8px}
@@ -282,6 +301,7 @@ const CSS = `
 @media (min-width:1024px){
   .nv-sec{margin-top:52px}
   .nv-secH,.nv-secH1{align-items:flex-end;gap:20px;padding:0 0 16px}
+  .nv-secHc{align-items:center}
   .nv-h2{line-height:1.15;padding:2px 0}
   .nv-p{margin-top:4px;font-size:13.5px}
   .nv-pPc{display:block}.nv-pTel{display:none}

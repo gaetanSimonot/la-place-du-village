@@ -409,6 +409,21 @@ export async function navCommune(slug: string, type: TypeSortie | null): Promise
   }
 }
 
+/**
+ * Le choix de la commune sur la page d'une commune : les communes annoncées
+ * de son territoire (chacune vers sa page), « Toutes » vers le territoire.
+ */
+export async function choixDeCommune(slug: string): Promise<{ communes: { slug: string; nom: string; n: number; href: string }[]; toutes: { href: string; n: number } } | null> {
+  const carte = await carteLocale()
+  const c = carte.communes.find(x => x.slug === slug)
+  const t = c ? await territoireDeSlug(c.territoire) : null
+  if (!c || !t) return null
+  const communes = carte.communes.filter(x => x.territoire === t.slug && (x.slug === slug || communeAnnoncee(x)))
+    .sort((a, b) => b.n - a.n || a.nom.localeCompare(b.nom, 'fr'))
+    .map(x => ({ slug: x.slug, nom: x.nom, n: x.n, href: `/que-faire/${x.slug}` }))
+  return { communes, toutes: { href: `/agenda/${t.slug}`, n: carte.territoires[t.slug]?.n ?? 0 } }
+}
+
 /** « Que faire dans les Cévennes ? » (type null) ou « Concerts dans les Cévennes ». */
 export async function navTerritoire(t: Territoire, type: TypeSortie | null): Promise<NavPage> {
   const carte = await carteLocale()
@@ -490,8 +505,8 @@ export const PAR_PAGE = 30
 /** Ce qui désigne la liste d'une page d'entrée — pour en demander la suite. */
 export type SourcePage =
   | { niveau: 'commune'; slug: string; type?: string }
-  | { niveau: 'territoire'; slug: string; type?: string }
-  | { niveau: 'week-end'; slug: string }
+  | { niveau: 'territoire'; slug: string; type?: string; commune?: string }
+  | { niveau: 'week-end'; slug: string; type?: string; commune?: string }
   | { niveau: 'noel'; slug: string; type?: string; commune?: string }
 
 /**
@@ -509,15 +524,62 @@ export async function listeDeLaPage(src: SourcePage): Promise<Evenement[] | null
   }
   const t = await territoireParSlug(src.slug)
   if (!t || !t.actif || !territoirePublic(t)) return null
-  if (src.niveau === 'week-end') return evenementsDuWeekEnd(t.slug)
-  if (src.niveau === 'noel') {
-    const ty = src.type ? typeParSlug(src.type) : null
-    if (src.type && !ty) return null
-    return evenementsDeNoel(t.slug, ty?.cat, src.commune)
+  const ty = src.type ? typeParSlug(src.type) : null
+  if (src.type && !ty) return null
+  if (src.niveau === 'week-end') return filtrerListe(await evenementsDuWeekEnd(t.slug), ty?.cat, src.commune)
+  if (src.niveau === 'noel') return evenementsDeNoel(t.slug, ty?.cat, src.commune)
+  return filtrerListe(await evenementsDuTerritoire(t.slug, ty?.cat), undefined, src.commune)
+}
+
+/** Une liste réduite à un type et/ou une commune (filtres de « Tout le programme »). */
+export function filtrerListe(evts: Evenement[], cat?: Categorie, communeSlug?: string | null): Evenement[] {
+  if (!cat && !communeSlug) return evts
+  return evts.filter(e => (!cat || categoriesDe(e).includes(cat)) && (!communeSlug || slugDeLaCommune(e) === communeSlug))
+}
+
+/** Le type (?type=) et la commune (?commune=) demandés à une page, validés. */
+export function filtresDemandes(sp: Record<string, string | string[] | undefined>): { type: TypeSortie | null; typeInconnu: boolean; commune: string | null } {
+  const typeSlug = typeof sp.type === 'string' ? sp.type : null
+  const type = typeSlug ? typeParSlug(typeSlug) : null
+  const commune = typeof sp.commune === 'string' && /^[a-z0-9-]{1,80}$/.test(sp.commune) ? sp.commune : null
+  return { type, typeInconnu: !!typeSlug && !type, commune }
+}
+
+/**
+ * Les filtres de « Tout le programme » sur une page qui couvre plusieurs
+ * communes (territoire, week-end) — même logique que navNoel, calculée sur
+ * la liste déjà lue : pastilles de type comptées dans la commune choisie,
+ * communes comptées dans le type choisi. `lien` garde l'autre filtre.
+ */
+export function filtresDeLaListe(tous: Evenement[], type: TypeSortie | null, communeSlug: string | null, lien: (ty: string | null, co: string | null) => string) {
+  const dansLaCommune = filtrerListe(tous, undefined, communeSlug)
+  const dansLeType = filtrerListe(tous, type?.cat)
+  const parType = new Map<Categorie, number>()
+  for (const e of dansLaCommune) for (const c of categoriesDe(e)) parType.set(c, (parType.get(c) ?? 0) + 1)
+  const communes = communesDe(dansLeType).map(c => ({ ...c, href: lien(type?.slug ?? null, c.slug) }))
+  if (communeSlug && !communes.some(c => c.slug === communeSlug)) {
+    const nom = communesDe(dansLaCommune)[0]?.nom
+    if (nom) communes.push({ slug: communeSlug, nom, n: 0, href: lien(type?.slug ?? null, communeSlug) })
   }
-  if (!src.type) return evenementsDuTerritoire(t.slug)
-  const ty = typeParSlug(src.type)
-  return ty ? evenementsDuTerritoire(t.slug, ty.cat) : null
+  return {
+    onglets: [
+      { href: lien(null, communeSlug), label: 'Tout', n: dansLaCommune.length, actif: !type },
+      ...TYPES_SORTIE.filter(ty => ty.slug === type?.slug || (parType.get(ty.cat) ?? 0) > 0)
+        .map(ty => ({ href: lien(ty.slug, communeSlug), label: ty.nom, n: parType.get(ty.cat) ?? 0, cat: ty.cat, actif: ty.slug === type?.slug })),
+    ] as Onglet[],
+    communes,
+    communeNom: communeSlug ? communes.find(c => c.slug === communeSlug)?.nom ?? null : null,
+    toutesCommunes: { href: lien(type?.slug ?? null, null), n: dansLeType.length },
+  }
+}
+
+/** Une adresse de page avec ses filtres : /agenda/cevennes?type=concerts&commune=ganges. */
+export const lienFiltre = (base: string) => (ty: string | null, co: string | null) => {
+  const q = new URLSearchParams()
+  if (ty) q.set('type', ty)
+  if (co) q.set('commune', co)
+  const qs = q.toString()
+  return qs ? `${base}?${qs}` : base
 }
 
 /* ── Que faire à Noël ──────────────────────────────────────────────────── */

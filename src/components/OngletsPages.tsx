@@ -53,6 +53,20 @@ export function AttentePages({ squelette, page, sautMemePage = false }: {
   return <div style={{ position: 'fixed', inset: 0, zIndex: 60, overflow: 'hidden' }}>{squelette}</div>
 }
 
+/**
+ * Un filtre de « Tout le programme » touché alors qu'on est descendu dans la
+ * liste (en-tête collé) : on revient au début du programme. Sinon la nouvelle
+ * liste, plus courte, laisse l'écran après sa fin. Plus haut, rien ne bouge.
+ */
+export function auDebutDuProgramme() {
+  const prog = document.querySelector('.pap-prog')
+  const side = prog?.querySelector('.pap-side')
+  if (!prog || !side) return
+  const colle = parseFloat(getComputedStyle(side).top) || 0
+  const cible = prog.getBoundingClientRect().top + window.scrollY - colle
+  if (window.scrollY > cible) window.scrollTo({ top: cible })
+}
+
 export default function OngletsPages({ onglets, garderDefilement = false }: {
   onglets: Onglet[]
   /** Ne pas remonter en haut de page (Noël : seule la liste change). */
@@ -74,7 +88,7 @@ export default function OngletsPages({ onglets, garderDefilement = false }: {
             key={o.href}
             href={o.href}
             scroll={!garderDefilement}
-            onClick={() => setVise(o.href)}
+            onClick={() => { setVise(o.href); if (garderDefilement) auDebutDuProgramme() }}
             aria-current={o.actif ? 'page' : undefined}
             style={{
               display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0,
@@ -135,7 +149,7 @@ export function FiltreCommune({ communes, actuelle, toutes, garderDefilement = f
           onChange={e => {
             const v = e.target.value
             const cible = v ? communes.find(c => c.slug === v)?.href : toutes.href
-            if (cible) { setEnCours(true); router.push(cible, { scroll: !garderDefilement }) }
+            if (cible) { setEnCours(true); if (garderDefilement) auDebutDuProgramme(); router.push(cible, { scroll: !garderDefilement }) }
           }}
           style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer', width: '100%', fontSize: 16 }}
         >
