@@ -1,5 +1,6 @@
 'use client'
 import LegalPageLayout, { LegalSection, LegalP, LegalUL } from '@/components/legal/LegalPageLayout'
+import { COURRIER_CONTACT } from '@/lib/site'
 
 export default function PolitiqueConfidentialitePage() {
   return (
@@ -19,7 +20,7 @@ export default function PolitiqueConfidentialitePage() {
           Gaëtan Simonot EI (coordonnées dans les <a href="/mentions-legales" className="font-bold text-primary underline">mentions
           légales</a>). Pour toute demande relative à tes données personnelles (accès, rectification,
           suppression, portabilité, opposition), utilise le <a href="/support" className="font-bold text-primary underline">formulaire
-          de contact intégré</a> ou écris à gaetan.simonot@gmail.com.
+          de contact intégré</a> ou écris à <a href={`mailto:${COURRIER_CONTACT}`} className="font-bold text-primary underline">{COURRIER_CONTACT}</a>.
         </LegalP>
       </LegalSection>
 

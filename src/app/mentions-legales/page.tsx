@@ -1,5 +1,6 @@
 'use client'
 import LegalPageLayout, { LegalSection, LegalP } from '@/components/legal/LegalPageLayout'
+import { COURRIER_CONTACT } from '@/lib/site'
 
 export default function MentionsLegalesPage() {
   return (
@@ -14,7 +15,7 @@ export default function MentionsLegalesPage() {
           Éditeur : <strong>Cévennes Créative</strong>, Gaëtan Simonot EI<br />
           SIREN 823 113 782, 120 avenue des Deux Ponts, 34190 Cazilhac<br />
           Téléphone : 07 83 04 52 67 — E-mail :{' '}
-          <a href="mailto:gaetan.simonot@gmail.com" className="font-bold text-primary underline">gaetan.simonot@gmail.com</a><br />
+          <a href={`mailto:${COURRIER_CONTACT}`} className="font-bold text-primary underline">{COURRIER_CONTACT}</a><br />
           Directeur de la publication : Gaëtan Simonot
         </LegalP>
         <LegalP>
