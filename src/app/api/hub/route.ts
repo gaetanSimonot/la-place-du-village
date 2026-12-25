@@ -509,7 +509,7 @@ export async function GET(req: NextRequest) {
   // Les tuiles ne piochent que dans le territoire regarde. Comme ailleurs, le
   // filtre n'est pose que si le territoire est connu : mieux vaut servir large
   // que servir une page vide sur un echec de lecture.
-  const candidatsDuJour = ((todayEventsRes.data ?? []) as EventRow[])
+  let candidatsDuJour = ((todayEventsRes.data ?? []) as EventRow[])
     .filter(e => !territoireVu || e.territoire_id === territoireVu.id)
     .filter(dansLaZone)
 
@@ -517,16 +517,37 @@ export async function GET(req: NextRequest) {
   // « Aujourd'hui ») : les dates précises priment, puis les jours de la
   // semaine, sinon l'événement vaut sur toute sa période.
   const jourDuJour = (() => { const d = new Date(`${todayISO}T12:00:00Z`).getUTCDay(); return d === 0 ? 7 : d })()
+  const seTientAujourdhui = (e: EventRow) => {
+    const ev = e as { dates?: string[] | null; jours_semaine?: number[] | null }
+    if (ev.dates?.length) return aLieuEntre(ev.dates, todayISO, todayISO)
+    if (ev.jours_semaine?.length) return ev.jours_semaine.includes(jourDuJour)
+    return true
+  }
   const totalDuJour = ((enCoursRes.data ?? []) as unknown as EventRow[])
     .filter(e => !territoireVu || e.territoire_id === territoireVu.id)
     .filter(dansLaZone)
-    .filter(e => {
-      const ev = e as { dates?: string[] | null; jours_semaine?: number[] | null }
-      if (ev.dates?.length) return aLieuEntre(ev.dates, todayISO, todayISO)
-      if (ev.jours_semaine?.length) return ev.jours_semaine.includes(jourDuJour)
-      return true
-    })
+    .filter(seTientAujourdhui)
     .length
+
+  // Exception : aucun événement ne COMMENCE aujourd'hui (25 décembre, jour
+  // férié, lundi creux…) alors que d'autres SE TIENNENT (expos, marchés de
+  // Noël en cours). Sans tuile, la section « Aujourd'hui » disparaissait
+  // alors que le compteur affichait « 50 événements ». On pioche alors les
+  // tuiles parmi les événements en cours, avec les mêmes règles de choix.
+  if (candidatsDuJour.length === 0 && totalDuJour > 0) {
+    const { data: enCoursComplets } = await supabaseAdmin
+      .from('evenements')
+      .select('*, lieux(*)')
+      .eq('statut', 'publie')
+      .lte('date_debut', todayISO)
+      .gte('date_fin', todayISO)
+      .order('date_debut', { ascending: false })
+      .limit(200)
+    candidatsDuJour = ((enCoursComplets ?? []) as EventRow[])
+      .filter(e => !territoireVu || e.territoire_id === territoireVu.id)
+      .filter(dansLaZone)
+      .filter(seTientAujourdhui)
+  }
 
   // Positions forcées par l'admin (bouton « mettre en avant »). Elles gagnent
   // toujours : aucune règle de tri ne s'applique à elles.
