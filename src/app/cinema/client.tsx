@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { lienEvenement } from '@/lib/lienEvenement'
 import { useDefilementDoux } from '@/hooks/useDefilementDoux'
 import { useRouter } from 'next/navigation'
@@ -109,8 +109,16 @@ export default function CinemaClient() {
 
   // Lecture directe de l'URL : useSearchParams() ferait basculer la page en
   // rendu client complet (piège documenté sur ce projet).
+  // Sans salle dans l'URL, on ouvre sur la première salle du territoire
+  // (l'Arc-en-ciel en Sud Cévennes) plutôt que sur « Tous ». Une seule fois :
+  // si la personne tape « Tous » ensuite, on la laisse là.
+  const salleParDefaut = useRef(false)
   useEffect(() => {
-    try { setSlug(new URLSearchParams(window.location.search).get('cinema')) } catch { /* noop */ }
+    try {
+      const demande = new URLSearchParams(window.location.search).get('cinema')
+      setSlug(demande)
+      salleParDefaut.current = !demande
+    } catch { /* noop */ }
   }, [])
 
   // Le thème vit tant qu'on est sur cette page, et pas une seconde de plus.
@@ -139,6 +147,13 @@ export default function CinemaClient() {
 
   const cinema = data?.cinema ?? null
   const salles = useMemo(() => data?.cinemas ?? [], [data])
+  useEffect(() => {
+    if (!salleParDefaut.current || slug || salles.length < 2) return
+    salleParDefaut.current = false
+    const premiere = salles[0]
+    choisirSalle(premiere.slug ?? premiere.id)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [salles, slug])
   // La salle qu'on regarde : celle demandée, ou l'unique du territoire. En
   // agrégé (plusieurs salles, aucune demandée) il n'y en a pas — et c'est ce
   // cas qui manquait : un film entré au Vigan n'apparaissait nulle part ici.
