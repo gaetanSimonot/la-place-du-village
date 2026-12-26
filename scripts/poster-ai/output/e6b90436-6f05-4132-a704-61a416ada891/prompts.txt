@@ -11,7 +11,7 @@ TEXTE à afficher (en français, parfaitement orthographié, lisible, sans aucun
 • Titre : « Derniers Secours - Formation gratuite à l'accompagnement de la fin de vie »
 • Date : « jeudi 8 octobre 2026 à 10h00 »
 • Lieu : « Locaux de la CPTS Aigoual Cevennes, Ganges »
-• Petite ligne discrète en bas : « laplaceduvillage.app »
+• Petite ligne discrète en bas : « laplacelocale.app »
 N'ajoute aucun autre texte, aucun faux logo. Qualité pro, épuré, aéré.
 
 ### carre — classique (1024x1024)
@@ -27,7 +27,7 @@ TEXTE à afficher (en français, parfaitement orthographié, lisible, sans aucun
 • Titre : « Derniers Secours - Formation gratuite à l'accompagnement de la fin de vie »
 • Date : « jeudi 8 octobre 2026 à 10h00 »
 • Lieu : « Locaux de la CPTS Aigoual Cevennes, Ganges »
-• Petite ligne discrète en bas : « laplaceduvillage.app »
+• Petite ligne discrète en bas : « laplacelocale.app »
 N'ajoute aucun autre texte, aucun faux logo. Qualité pro, épuré, aéré.
 
 ### carre — moderne (1024x1024)
@@ -43,5 +43,5 @@ TEXTE à afficher (en français, parfaitement orthographié, lisible, sans aucun
 • Titre : « Derniers Secours - Formation gratuite à l'accompagnement de la fin de vie »
 • Date : « jeudi 8 octobre 2026 à 10h00 »
 • Lieu : « Locaux de la CPTS Aigoual Cevennes, Ganges »
-• Petite ligne discrète en bas : « laplaceduvillage.app »
+• Petite ligne discrète en bas : « laplacelocale.app »
 N'ajoute aucun autre texte, aucun faux logo. Qualité pro, épuré, aéré.

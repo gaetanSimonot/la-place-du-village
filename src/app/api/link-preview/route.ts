@@ -67,7 +67,7 @@ export async function GET(req: NextRequest) {
   const timer = setTimeout(() => controller.abort(), 6000)
   try {
     const res = await fetch(target.toString(), {
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; LaPlaceDuVillageBot/1.0)', Accept: 'text/html' },
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; LaPlaceBot/1.0)', Accept: 'text/html' },
       signal: controller.signal,
       redirect: 'follow',
     })

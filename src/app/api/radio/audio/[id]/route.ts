@@ -6,7 +6,7 @@ import { supabaseAdmin } from '@/lib/supabase-admin'
  *
  * Le podcast est hébergé chez la radio, et son serveur ne renvoie pas
  * d'en-tête `Access-Control-Allow-Origin`. Le navigateur refuse donc de le
- * lire depuis laplaceduvillage.app : « blocked by CORS policy », lecteur muet,
+ * lire depuis notre domaine : « blocked by CORS policy », lecteur muet,
  * et rien à l'écran pour l'expliquer.
  *
  * On relaie donc le flux. Même origine, plus de refus — et l'adresse de

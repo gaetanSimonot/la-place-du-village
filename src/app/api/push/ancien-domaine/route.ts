@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import { requireUser } from '@/lib/server-auth'
-import { ANCIENS_DOMAINES, DOMAINE } from '@/lib/site'
+import { DOMAINE } from '@/lib/site'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
   if (error) return NextResponse.json({ aReactiver: false })
 
   const domaines = (data ?? []).map(r => (r as { domaine: string | null }).domaine)
-  const surAncien = domaines.some(d => d === null || ANCIENS_DOMAINES.includes(d))
+  const surAncien = domaines.some(d => d === null)
   const surNouveau = domaines.includes(DOMAINE)
   return NextResponse.json({ aReactiver: surAncien && !surNouveau })
 }

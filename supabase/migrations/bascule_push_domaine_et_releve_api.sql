@@ -1,4 +1,5 @@
--- Bascule laplaceduvillage.app → laplacelocale.app (décembre 2026).
+-- Bascule de l'ancien domaine vers laplacelocale.app (décembre 2026).
+-- (Table appels_ancien_domaine supprimée le 26/12/2026, à la coupure.)
 --
 -- 1. push_subscriptions.domaine : le domaine sur lequel l'appareil s'est
 --    abonné. Un abonnement push est lié au domaine : celui pris sur l'ancien

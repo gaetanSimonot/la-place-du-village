@@ -2,7 +2,6 @@
 import { useState, useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import { PLAY_STORE_AVAILABLE, PLAY_URL } from '@/lib/playStore'
-import { ANCIENS_DOMAINES } from '@/lib/site'
 
 type DeferredPrompt = { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> }
 type RelatedApp = { platform?: string; id?: string; url?: string }
@@ -23,8 +22,6 @@ export default function InstallBanner() {
   useEffect(() => {
     if (window.matchMedia('(display-mode: standalone)').matches) return   // déjà dans l'app (PWA/TWA)
     if (sessionStorage.getItem(INSTALL_DISMISSED_KEY)) return
-    // Ancien domaine : on n'installe plus là-bas, BandeauDemenagement prend le relais.
-    if (ANCIENS_DOMAINES.includes(window.location.hostname)) return
 
     const ua = navigator.userAgent
     // Vendor Apple = fiable sur tous les WebKit iOS (même in-app / UA exotique).

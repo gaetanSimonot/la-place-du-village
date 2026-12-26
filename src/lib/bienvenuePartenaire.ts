@@ -26,7 +26,7 @@ import { supabaseAdmin } from '@/lib/supabase-admin'
 import { sendEmail } from '@/lib/email'
 import { notifyUser } from '@/lib/server-auth'
 import { GABARIT_BIENVENUE_PARTENAIRE } from '@/lib/gabaritBienvenuePartenaire'
-import { SITE, versDomaineActuel } from '@/lib/site'
+import { SITE } from '@/lib/site'
 
 export const SUJET_BIENVENUE_PARTENAIRE = 'Bienvenue parmi les Partenaires Locaux de La Place !'
 
@@ -37,7 +37,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
  * @param etabId   sa fiche, pour le bouton « Compléter ma fiche »
  */
 export function htmlBienvenuePartenaire(nom: string | null, etabId: string | null): string {
-  return versDomaineActuel(GABARIT_BIENVENUE_PARTENAIRE)
+  return GABARIT_BIENVENUE_PARTENAIRE
     .replace('{{BONJOUR}}', nom?.trim() ? `Bonjour ${esc(nom.trim())}` : 'Bonjour')
     // Le circuit « créer un bon plan » de la page Bons plans : il propose ses
     // fiches et ouvre le formulaire lié à celle qu'on choisit.

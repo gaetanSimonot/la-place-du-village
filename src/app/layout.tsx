@@ -32,8 +32,6 @@ import MaintenanceGate from '@/components/MaintenanceGate'
 import PromoSplashGate from '@/components/PromoSplashGate'
 import MenuAppuiLong from '@/components/MenuAppuiLong'
 import VersionAJour from '@/components/VersionAJour'
-import BandeauDemenagement from '@/components/BandeauDemenagement'
-import EcranBascule from '@/components/EcranBascule'
 import BandeauReactiverNotifs from '@/components/BandeauReactiverNotifs'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
@@ -266,10 +264,6 @@ export default function RootLayout({
         <MenuAppuiLong />
         {/* Ouverte sur une vieille copie (réseau lent) : se recharge seule. */}
         <VersionAJour />
-        {/* Sur l'ancien domaine seulement : « La Place déménage ». */}
-        <BandeauDemenagement />
-        {/* Bascule de domaine : deux interrupteurs éteints (src/lib/bascule.ts). */}
-        <EcranBascule />
         <SWRProvider>
         {/* La radio en direct survit a la navigation : montee ICI, elle n'est
             jamais demontee par un changement de page. */}
@@ -293,7 +287,7 @@ export default function RootLayout({
                     <DesktopFicheFenetre />
                     <PromoSplashGate />
                     <InstallBanner />
-                    {/* Abonnés push de l'ancien domaine : « Réactivez vos notifications ». */}
+                    {/* Abonnés push d'avant le changement de domaine : « Réactivez vos notifications ». */}
                     <BandeauReactiverNotifs />
                     <CompteurVisites />
                     <AuthModal />

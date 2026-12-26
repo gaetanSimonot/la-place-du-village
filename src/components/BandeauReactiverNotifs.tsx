@@ -2,15 +2,15 @@
 /**
  * « RÉACTIVEZ VOS NOTIFICATIONS » — bascule de domaine de décembre 2026.
  *
- * Un abonnement push est lié au domaine : ceux pris sur laplaceduvillage.app
- * s'arrêteront à la coupure de l'ancien domaine. Ce bandeau ne s'affiche que :
+ * Un abonnement push est lié au domaine : ceux pris sur l'ancien domaine
+ * (domaine NULL) ne valent plus rien. Ce bandeau ne s'affiche que :
  *  - sur le nouveau domaine ;
  *  - à un compte connecté qui recevait les notifications sur l'ancien et ne
  *    s'est pas réabonné sur le nouveau (/api/push/ancien-domaine) ;
  *  - si ce navigateur peut s'abonner maintenant (état 'off' : ni refusé, ni
  *    déjà abonné, ni iPhone non installé).
  *
- * Fermable pour la session seulement, comme « La Place déménage ».
+ * Fermable pour la session seulement.
  */
 import { useEffect, useState } from 'react'
 import { useAuth } from '@/hooks/useAuth'
